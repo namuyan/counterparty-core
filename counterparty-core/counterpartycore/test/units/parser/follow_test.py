@@ -111,7 +111,7 @@ def test_get_zmq_notifications_addresses_no_notifications(mock_backend_bitcoind)
     mock_backend_bitcoind.get_zmq_notifications.return_value = []
 
     with pytest.raises(
-        exceptions.BitcoindZMQError, match="Bitcoin Core ZeroMQ notifications are not enabled"
+        exceptions.BitcoindZMQError, match="ZeroMQ notifications are not enabled"
     ):
         follow.get_zmq_notifications_addresses()
 
@@ -121,7 +121,7 @@ def test_get_zmq_notifications_addresses_wrong_types(mock_backend_bitcoind):
     mock_backend_bitcoind.get_zmq_notifications.return_value = [
         {"type": "pubrawtx", "address": "tcp://127.0.0.1:28332"},
         {"type": "pubhashtx", "address": "tcp://127.0.0.1:28332"},
-        # Missing pubsequence and pubrawblock
+        # Missing pubrawblock
     ]
 
     with pytest.raises(exceptions.BitcoindZMQError, match="incorrectly configured"):
@@ -139,6 +139,47 @@ def test_get_zmq_notifications_addresses_different_addresses(mock_backend_bitcoi
 
     with pytest.raises(exceptions.BitcoindZMQError, match="must use the same address"):
         follow.get_zmq_notifications_addresses()
+
+
+def test_get_zmq_notifications_addresses_without_sequence_disables_mempool(
+    mock_backend_bitcoind,
+):
+    """Monaparty: Monacoin Core v0.20.4 has no pubsequence -> run as --no-mempool"""
+    mock_backend_bitcoind.get_zmq_notifications.return_value = [
+        {"type": "pubhashblock", "address": "tcp://127.0.0.1:28334"},
+        {"type": "pubrawtx", "address": "tcp://127.0.0.1:28332"},
+        {"type": "pubhashtx", "address": "tcp://127.0.0.1:28332"},
+        {"type": "pubrawblock", "address": "tcp://127.0.0.1:28333"},
+    ]
+    original_backend_connect = config.BACKEND_CONNECT
+    original_no_mempool = config.NO_MEMPOOL
+    config.BACKEND_CONNECT = "127.0.0.1"
+    config.NO_MEMPOOL = False
+    try:
+        pubrawtx_address, pubrawblock_address = follow.get_zmq_notifications_addresses()
+        assert pubrawtx_address == "tcp://127.0.0.1:28332"
+        assert pubrawblock_address == "tcp://127.0.0.1:28333"
+        assert config.NO_MEMPOOL is True
+    finally:
+        config.BACKEND_CONNECT = original_backend_connect
+        config.NO_MEMPOOL = original_no_mempool
+
+
+def test_get_zmq_notifications_addresses_sequence_must_share_address(mock_backend_bitcoind):
+    """pubsequence, when used, must share the pubrawtx address"""
+    mock_backend_bitcoind.get_zmq_notifications.return_value = [
+        {"type": "pubrawtx", "address": "tcp://127.0.0.1:28332"},
+        {"type": "pubhashtx", "address": "tcp://127.0.0.1:28332"},
+        {"type": "pubsequence", "address": "tcp://127.0.0.1:28335"},
+        {"type": "pubrawblock", "address": "tcp://127.0.0.1:28333"},
+    ]
+    original_no_mempool = config.NO_MEMPOOL
+    config.NO_MEMPOOL = False
+    try:
+        with pytest.raises(exceptions.BitcoindZMQError, match="must use the same address"):
+            follow.get_zmq_notifications_addresses()
+    finally:
+        config.NO_MEMPOOL = original_no_mempool
 
 
 # ============================================================================

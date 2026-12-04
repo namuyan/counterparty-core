@@ -39,24 +39,36 @@ def get_zmq_notifications_addresses():
         raise exceptions.BitcoindZMQError("Error getting ZMQ notifications") from e
 
     if len(zmq_notification) == 0:
-        raise exceptions.BitcoindZMQError("Bitcoin Core ZeroMQ notifications are not enabled.")
-
-    notification_types = sorted([notification["type"] for notification in zmq_notification])
-    if notification_types != sorted(NOTIFICATION_TYPES):
-        raise exceptions.BitcoindZMQError(
-            f"Bitcoin Core ZeroMQ notifications are incorrectly configured. The following notification must be enabled: {NOTIFICATION_TYPES}"
-        )
+        raise exceptions.BitcoindZMQError("Monacoin Core ZeroMQ notifications are not enabled.")
 
     notification_addresses = {
         notification["type"]: notification["address"] for notification in zmq_notification
     }
-    if (
-        notification_addresses["pubrawtx"] != notification_addresses["pubhashtx"]
-        or notification_addresses["pubrawtx"] != notification_addresses["pubsequence"]
-    ):
+
+    # Monaparty: Monacoin Core v0.20.4 has no `-zmqpubsequence` (added in
+    # Bitcoin Core 0.21). Blocks are followed with `pubrawblock` (and catch-up),
+    # so `pubsequence` is only needed to follow the mempool. Without it the
+    # node runs as with --no-mempool. Extra notification types are allowed.
+    required = ["pubrawtx", "pubhashtx", "pubrawblock"]
+    missing = [name for name in required if name not in notification_addresses]
+    if missing:
         raise exceptions.BitcoindZMQError(
-            "Bitcoin Core ZeroMQ notifications must use the same address for `pubhashtx`, `pubrawtx` and `pubsequence`."
+            f"Monacoin Core ZeroMQ notifications are incorrectly configured. The following notifications must be enabled: {required} (missing: {missing})"
         )
+    if "pubsequence" not in notification_addresses and not config.NO_MEMPOOL:
+        logger.warning(
+            "The backend has no `pubsequence` ZeroMQ notification (Monacoin Core v0.20.4 does not support it). Mempool parsing is disabled (--no-mempool)."
+        )
+        config.NO_MEMPOOL = True
+
+    same_address = ["pubhashtx"]
+    if not config.NO_MEMPOOL:
+        same_address.append("pubsequence")
+    for name in same_address:
+        if notification_addresses["pubrawtx"] != notification_addresses[name]:
+            raise exceptions.BitcoindZMQError(
+                f"Monacoin Core ZeroMQ notifications must use the same address for `pubrawtx` and {', '.join(f'`{n}`' for n in same_address)}."
+            )
 
     pubrawtx_port = notification_addresses["pubrawtx"].split(":")[-1]
     pubrawblock_port = notification_addresses["pubrawblock"].split(":")[-1]
@@ -67,15 +79,17 @@ def get_zmq_notifications_addresses():
 
 
 def start_blockchain_watcher(db):
-    try:
-        CurrentState().set_ledger_state(db, "Following")
-        return BlockchainWatcher(db)
-    except exceptions.BitcoindZMQError as e:
-        logger.error(e)
-        logger.warning("Sleeping 5 seconds, catching up again, then retrying...")
-        time.sleep(5)
-        blocks.catch_up(db)
-        return start_blockchain_watcher(db)
+    # Monaparty: retry in a loop. The upstream version called itself on every
+    # failure and could end in RecursionError after ~1,000 retries.
+    while True:
+        try:
+            CurrentState().set_ledger_state(db, "Following")
+            return BlockchainWatcher(db)
+        except exceptions.BitcoindZMQError as e:
+            logger.error(e)
+            logger.warning("Sleeping 5 seconds, catching up again, then retrying...")
+            time.sleep(5)
+            blocks.catch_up(db)
 
 
 class BlockchainWatcher:
