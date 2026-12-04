@@ -3,12 +3,11 @@ import os
 from urllib.parse import quote_plus as urlencode
 
 import appdirs
-import bitcoin as bitcoinlib
 from termcolor import cprint
 
 from counterpartycore.lib import config, exceptions
 from counterpartycore.lib.cli import log
-from counterpartycore.lib.utils import helpers
+from counterpartycore.lib.utils import helpers, monacoin
 
 logger = logging.getLogger(config.LOGGER_NAME)
 
@@ -191,12 +190,13 @@ def initialise_config(
     else:
         config.SIGNET = False
 
+    # Monaparty: python-bitcoinlib with the Monacoin parameters
     if config.TESTNET3 or config.TESTNET4 or config.SIGNET:
-        bitcoinlib.SelectParams("testnet")
+        monacoin.select_bitcoinlib_params("testnet")
     elif config.REGTEST:
-        bitcoinlib.SelectParams("regtest")
+        monacoin.select_bitcoinlib_params("regtest")
     else:
-        bitcoinlib.SelectParams("mainnet")
+        monacoin.select_bitcoinlib_params("mainnet")
 
     config.NETWORK_NAME = "mainnet"
     if config.TESTNET3:

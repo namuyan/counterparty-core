@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 import pygit2
 from bitcoinutils.setup import setup
 from counterpartycore.lib import config
+from counterpartycore.lib.utils import monacoin  # noqa: F401  Monacoin prefixes for bitcoinutils
 
 D = decimal.Decimal
 
@@ -179,6 +180,7 @@ def setup_bitcoinutils(network=None):
     current_network = network or config.NETWORK_NAME
     if current_network.startswith("testnet") or current_network == "signet":
         current_network = "testnet"
+    # bitcoinutils prefixes are patched with Monacoin's when `monacoin` is imported
     setup(current_network)
 
 
