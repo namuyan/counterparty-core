@@ -1,5 +1,6 @@
 mod b58;
 mod indexer;
+mod monacoin;
 mod reveal;
 mod utils;
 

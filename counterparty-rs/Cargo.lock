@@ -354,6 +354,7 @@ name = "counterparty-rs"
 version = "11.5.0"
 dependencies = [
  "base64 0.21.7",
+ "bech32",
  "bip32",
  "bitcoin",
  "bs58",

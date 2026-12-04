@@ -2,7 +2,7 @@ use bitcoin::blockdata::opcodes;
 use bitcoin::blockdata::opcodes::all::*;
 use bitcoin::blockdata::script::Instruction;
 use bitcoin::{
-    Address, Network, ScriptBuf, WitnessProgram, WitnessVersion,
+    Address, ScriptBuf, WitnessProgram, WitnessVersion,
     PubkeyHash, 
     ScriptHash,
     address::NetworkChecked,
@@ -12,7 +12,6 @@ use pyo3::prelude::*;
 use pyo3::types::PyBytes;
 use pyo3::wrap_pyfunction;
 use std::panic;
-use std::str::FromStr;
 
 #[pyfunction]
 fn inverse_hash(hashstring: &str) -> String {
@@ -30,19 +29,10 @@ pub fn script_to_address_legacy(script_pubkey: Vec<u8>, network: &str) -> PyResu
     // Convert the script pubkey to a Script object
     let script = ScriptBuf::from(script_pubkey);
 
-    // Convert the network string to a Network enum value
-    let network_enum = match network {
-        "mainnet" => Network::Bitcoin,
-        "testnet3" => Network::Testnet,
-        "testnet4" => Network::Testnet4,
-        "signet" => Network::Signet,
-        "regtest" => Network::Regtest,
-        _ => {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                "Invalid network value",
-            ))
-        }
-    };
+    // Convert the network string to the Monacoin chain parameters
+    // Monaparty: Monacoin version bytes and HRP (see monacoin.rs)
+    let params = crate::monacoin::params(network)
+        .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)?;
     if script.is_witness_program() {
         // This block below is necessary to reproduce a prior truncation bug in the python codebase.
         let version = match WitnessVersion::try_from(opcodes::Opcode::from(script.as_bytes()[0])) {
@@ -66,21 +56,19 @@ pub fn script_to_address_legacy(script_pubkey: Vec<u8>, network: &str) -> PyResu
                 e
             ));
         })?;
-        let address = Address::from_witness_program(program, network_enum);
-        Ok(address.to_string())
+        crate::monacoin::witness_address(
+            &params,
+            program.version().to_num(),
+            program.program().as_bytes(),
+        )
+        .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)
     } else {
         /*
          * the code below is correct, but not sure about the invocation path
          * and untested bug compatibility
          */
-        let _address = match Address::from_script(&script, network_enum) {
-            Ok(addr) => addr,
-            Err(_) => {
-                return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                    "Failed to derive address",
-                ))
-            }
-        };
+        let _address = crate::monacoin::script_to_address(&script, &params)
+            .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)?;
         panic!("we thought this shouldn't happen!");
         //Ok(address.to_string())
     }
@@ -91,28 +79,12 @@ pub fn script_to_address(script_pubkey: Vec<u8>, network: &str) -> PyResult<Stri
     // Convert the script pubkey to a Script object
     let script = ScriptBuf::from(script_pubkey);
 
-    // Convert the network string to a Network enum value
-    let network_enum = match network {
-        "mainnet" => Network::Bitcoin,
-        "testnet3" => Network::Testnet,
-        "testnet4" => Network::Testnet4,
-        "signet" => Network::Signet,
-        "regtest" => Network::Regtest,
-        _ => {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                "Invalid network value",
-            ))
-        }
-    };
-    let address = match Address::from_script(&script, network_enum) {
-        Ok(addr) => addr,
-        Err(_) => {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                "Failed to derive address",
-            ))
-        }
-    };
-    Ok(address.to_string())
+    // Convert the network string to the Monacoin chain parameters
+    // Monaparty: Monacoin version bytes and HRP (see monacoin.rs)
+    let params = crate::monacoin::params(network)
+        .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)?;
+    crate::monacoin::script_to_address(&script, &params)
+        .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)
 }
 
 #[pyfunction]
@@ -344,6 +316,37 @@ fn opcode_to_bytes(opcode: bitcoin::blockdata::opcodes::Opcode) -> Vec<u8> {
 }
 
 
+/// Pack an output script into the same compact Vec<u8> as `pack`
+/// (Monaparty: addresses are parsed by monacoin.rs, not rust-bitcoin's Address).
+pub fn pack_script(script: &ScriptBuf) -> Option<Vec<u8>> {
+    let bytes = script.as_bytes();
+    if script.is_p2pkh() {
+        let mut packed = Vec::with_capacity(21);
+        packed.push(0x01);
+        packed.extend_from_slice(&bytes[3..23]);
+        return Some(packed);
+    }
+    if script.is_p2sh() {
+        let mut packed = Vec::with_capacity(21);
+        packed.push(0x02);
+        packed.extend_from_slice(&bytes[2..22]);
+        return Some(packed);
+    }
+    if script.is_witness_program() {
+        let version = match bytes[0] {
+            0x00 => 0u8,
+            op @ 0x51..=0x60 => op - 0x50,
+            _ => return None,
+        };
+        let mut packed = Vec::with_capacity(2 + bytes.len() - 2);
+        packed.push(0x03);
+        packed.push(version);
+        packed.extend_from_slice(&bytes[2..]);
+        return Some(packed);
+    }
+    None
+}
+
 /// Pack an Address into a compact Vec<u8>
 pub fn pack(address: &Address<NetworkChecked>) -> Option<Vec<u8>> {
     match (
@@ -378,28 +381,16 @@ pub fn pack(address: &Address<NetworkChecked>) -> Option<Vec<u8>> {
 
 #[pyfunction]
 pub fn pack_address(address: &str, network: &str) -> PyResult<Vec<u8>> {
-    let network_enum = match network {
-        "mainnet" => Network::Bitcoin,
-        "testnet3" => Network::Testnet,
-        "testnet4" => Network::Testnet4,
-        "signet" => Network::Signet,
-        "regtest" => Network::Regtest,
-        _ => {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                "Invalid network value",
-            ))
-        }
-    };
+    // Monaparty: Monacoin version bytes and HRP (see monacoin.rs)
+    let params = crate::monacoin::params(network)
+        .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)?;
 
-    // Parse the address string and validate for the specified network
-    let addr = Address::from_str(address)
-        .map_err(|_| PyErr::new::<pyo3::exceptions::PyValueError, _>("Invalid address format"))?;
-    
-    let addr_with_network = addr.require_network(network_enum)
-        .map_err(|_| PyErr::new::<pyo3::exceptions::PyValueError, _>("Address is not valid for the specified network"))?;
-    
+    // Parse the Monacoin address string for the specified network
+    let script = crate::monacoin::address_to_script(address, &params)
+        .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)?;
+
     // Pack the address into a compact format
-    pack(&addr_with_network)
+    pack_script(&script)
         .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyValueError, _>("Failed to pack address"))
 }
 
@@ -409,31 +400,22 @@ pub fn unpack_address(packed: Vec<u8>, network: &str) -> PyResult<String> {
         return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>("Empty packed address"));
     }
 
-    let network_enum = match network {
-        "mainnet" => Network::Bitcoin,
-        "testnet3" => Network::Testnet,
-        "testnet4" => Network::Testnet4,
-        "signet" => Network::Signet,
-        "regtest" => Network::Regtest,
-        _ => {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                "Invalid network value",
-            ))
-        }
-    };
+    // Monaparty: Monacoin version bytes and HRP (see monacoin.rs)
+    let params = crate::monacoin::params(network)
+        .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)?;
 
-    let address = match packed[0] {
+    let script = match packed[0] {
         0x01 if packed.len() == 21 => {
             // Handle P2PKH address format
             let pubkey_hash = PubkeyHash::from_slice(&packed[1..])
                 .map_err(|_| PyErr::new::<pyo3::exceptions::PyValueError, _>("Invalid P2PKH data"))?;
-            Address::p2pkh(pubkey_hash, network_enum)
+            ScriptBuf::new_p2pkh(&pubkey_hash)
         },
         0x02 if packed.len() == 21 => {
             // Handle P2SH address format
             let script_hash = ScriptHash::from_slice(&packed[1..])
                 .map_err(|_| PyErr::new::<pyo3::exceptions::PyValueError, _>("Invalid P2SH data"))?;
-            Address::p2sh_from_hash(script_hash, network_enum)
+            ScriptBuf::new_p2sh(&script_hash)
         },
         0x03 if packed.len() >= 22 => {
             // Handle witness program address format (P2WPKH, P2WSH, etc.)
@@ -445,13 +427,14 @@ pub fn unpack_address(packed: Vec<u8>, network: &str) -> PyResult<String> {
             let witness_program = WitnessProgram::new(witness_version, program)
                 .map_err(|_| PyErr::new::<pyo3::exceptions::PyValueError, _>("Invalid witness program"))?;
             
-            Address::from_witness_program(witness_program, network_enum)
+            ScriptBuf::new_witness_program(&witness_program)
         },
         _ => return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>("Invalid packed address format"))
     };
 
-    // Return the address as a string for Python
-    Ok(address.to_string())
+    // Return the Monacoin address as a string for Python
+    crate::monacoin::script_to_address(&script, &params)
+        .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)
 }
 
 /// Why input 0 of an inscription reveal transaction is NOT provably signed by

@@ -241,11 +241,12 @@ impl Config {
 
     pub fn unspendable(&self) -> String {
         match self.network {
-            Network::Mainnet => "1CounterpartyXXXXXXXXXXXXXXXUWLpVr",
-            Network::Testnet3 => "mvCounterpartyXXXXXXXXXXXXXXW24Hef",
-            Network::Testnet4 => "mvCounterpartyXXXXXXXXXXXXXXW24Hef",
-            Network::Regtest => "mvCounterpartyXXXXXXXXXXXXXXW24Hef",
-            Network::Signet => "mvCounterpartyXXXXXXXXXXXXXXW24Hef",
+            // Monaparty burn addresses (same as lib/config.py)
+            Network::Mainnet => "MMonapartyMMMMMMMMMMMMMMMMMMMUzGgh",
+            Network::Testnet3 => "msVB7uMdzAwgQuph5pL8Zb7aiYgjYoFH1q",
+            Network::Testnet4 => "msVB7uMdzAwgQuph5pL8Zb7aiYgjYoFH1q",
+            Network::Regtest => "msVB7uMdzAwgQuph5pL8Zb7aiYgjYoFH1q",
+            Network::Signet => "msVB7uMdzAwgQuph5pL8Zb7aiYgjYoFH1q",
         }
         .into()
     }
@@ -342,8 +343,9 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Config {
 
         let address_version = match dict.get_item("address_version") {
             Ok(Some(item)) => item.extract::<Vec<u8>>()?,
+            // Monacoin defaults (Python passes the values from lib/config.py)
             _ => match network {
-                Network::Mainnet => vec![0x00],
+                Network::Mainnet => vec![0x32],
                 Network::Testnet3 => vec![0x6F],
                 Network::Testnet4 => vec![0x6F],
                 Network::Regtest => vec![0x6F],
@@ -354,11 +356,11 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Config {
         let p2sh_address_version = match dict.get_item("p2sh_address_version") {
             Ok(Some(item)) => item.extract::<Vec<u8>>()?,
             _ => match network {
-                Network::Mainnet => vec![0x05],
-                Network::Testnet3 => vec![0xC4],
-                Network::Testnet4 => vec![0xC4],
-                Network::Regtest => vec![0xC4],
-                Network::Signet => vec![0xC4],
+                Network::Mainnet => vec![0x37],
+                Network::Testnet3 => vec![0x75],
+                Network::Testnet4 => vec![0x75],
+                Network::Regtest => vec![0x75],
+                Network::Signet => vec![0x75],
             },
         };
 

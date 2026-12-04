@@ -17,6 +17,8 @@ bip32 = { version = "0.5.1", features = ["secp256k1-ffi"] }
 ripemd = "0.1.3"
 sha256 = "1.5.0"
 bitcoin = "0.32.4"
+# Monaparty: bech32 with the Monacoin HRP (same version as bitcoin 0.32 uses)
+bech32 = "0.11.0"
 par-map = "0.1.4"
 tracing = "0.1.40"
 crossbeam-channel = "0.5.15"
