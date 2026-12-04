@@ -581,7 +581,8 @@ def initialise_config(
 
     config.NO_MEMPOOL = no_mempool
 
-    config.NO_TELEMETRY = no_telemetry
+    # Monaparty: telemetry stays off while no endpoint is configured.
+    config.NO_TELEMETRY = no_telemetry or not config.INFLUX_DB_URL
 
     config.DB_CONNECTION_POOL_SIZE = db_connection_pool_size
     config.DB_MAX_CONNECTIONS = db_max_connections

@@ -206,6 +206,9 @@ def check_change(protocol_change, change_name):
 def software_version():
     if config.FORCE:
         return True
+    if not config.PROTOCOL_CHANGES_URL:
+        # Monaparty: no remote version check.
+        return True
     logger.debug("Checking Counterparty version...")
 
     try:

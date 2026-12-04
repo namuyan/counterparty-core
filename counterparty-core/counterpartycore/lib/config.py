@@ -15,85 +15,22 @@ VERSION_MINOR = int(version[1])
 VERSION_REVISION = int(version[2])
 VERSION_PRE_RELEASE = "-".join(VERSION_STRING.split("-")[1:])
 
-DEFAULT_ELECTRS_URLS_MAINNET = [
-    "https://blockstream.info/api",
-    "https://mempool.space/api",
-]
-DEFAULT_ELECTRS_URLS_TESTNET3 = ["https://blockstream.info/testnet/api"]
-DEFAULT_ELECTRS_URLS_TESTNET4 = ["https://mempool.space/testnet4/api"]
-DEFAULT_ELECTRS_URLS_SIGNET = ["https://mempool.space/signet/api"]
+# Monaparty: there is no public Electrs-compatible API for Monacoin. Without
+# one, UTXOs of addresses outside the backend wallet are not looked up (pass
+# --electrs-url to use one).
+DEFAULT_ELECTRS_URLS_MAINNET = None
+DEFAULT_ELECTRS_URLS_TESTNET3 = None
+DEFAULT_ELECTRS_URLS_TESTNET4 = None
+DEFAULT_ELECTRS_URLS_SIGNET = None
 
 
+# Monaparty: the upstream upgrade actions (rollbacks / reparses at Bitcoin
+# heights) do not apply. Add Monaparty entries here when a release needs them.
 UPGRADE_ACTIONS = {
-    "mainnet": {
-        "10.3.0": [("reparse", 0)],
-        "10.5.0": [("reparse", 865999)],
-        "10.6.0": [("reparse", 867000)],
-        "10.7.0": [("reparse", 869900)],
-        "10.8.0": [("rollback", 871780)],
-        "10.9.0-rc.1": [("rollback", 871780)],
-        "10.9.0": [("rollback", 871780)],
-        "11.0.0": [("refresh_state_db", 0)],
-        "11.0.1": [("rollback", 902000)],
-        "11.0.2": [("refresh_state_db", 0)],
-        "11.0.3": [("reparse", 911955)],
-        "11.0.4": [("rollback", 926807)],
-        "11.1.0": [("rollback", 941000)],
-        "11.2.0": [("refresh_state_db", 0)],
-        # The incremental State DB rollback (#3485) needs
-        # ``balances.block_index`` to be up to date on every row; a
-        # refresh re-derives the State DB from the Ledger DB so the
-        # first reorg after the upgrade is already on the fast path.
-        "11.4.0": [("refresh_state_db", 0)],
-        # `require_reveal_source_signature` activates ahead of every chain tip
-        # (see protocol_changes.json), so a node that upgrades before that
-        # height has nothing to undo: `rollback()` is a no-op when the target is
-        # above the current tip. The entry is there for a node that stayed on
-        # v11.4.0 past the activation height and parsed those blocks with the
-        # old rule -- it is rolled back to the activation height and re-parses
-        # them, instead of silently keeping a divergent ledger. RELEASE STEP:
-        # keep these heights equal to the ones in protocol_changes.json.
-        "11.5.0": [("rollback", 969320)],
-    },
-    "testnet3": {
-        "10.3.0": [("reparse", 0)],
-        "10.5.0": [("reparse", 2925799)],
-        "10.6.0": [("reparse", 2925799)],
-        "10.7.0": [("reparse", 2925799)],
-        "10.8.0": [("rollback", 3522632)],
-        "10.9.0-rc.1": [("rollback", 3522632)],
-        "10.9.0": [("rollback", 3522632)],
-        "10.10.0": [("rollback", 3522632)],
-        "11.0.0": [("refresh_state_db", 0)],
-        "11.0.1": [("rollback", 4410000)],
-        "11.0.2": [("refresh_state_db", 0)],
-        "11.0.3": [("reparse", 2820893)],
-        "11.0.4-alpha.1": [("reparse", 4017708)],
-        "11.0.4": [("reparse", 4017708)],
-        "11.1.0": [("refresh_state_db", 0)],
-        "11.2.0": [("refresh_state_db", 0)],
-        "11.4.0": [("refresh_state_db", 0)],
-        "11.5.0": [("rollback", 5151805)],
-    },
-    "testnet4": {
-        "10.10.0": [("rollback", 64492)],
-        "11.0.0": [("refresh_state_db", 0)],
-        "11.0.1": [("rollback", 85000)],
-        "11.0.2": [("refresh_state_db", 0)],
-        "11.0.3": [("reparse", 99290)],
-        "11.1.0": [("refresh_state_db", 0)],
-        "11.2.0": [("refresh_state_db", 0)],
-        "11.4.0": [("refresh_state_db", 0)],
-        "11.5.0": [("rollback", 154564)],
-    },
-    "signet": {
-        "11.0.2": [("refresh_state_db", 0)],
-        "11.0.3": [("reparse", 266993)],
-        "11.1.0": [("refresh_state_db", 0)],
-        "11.2.0": [("refresh_state_db", 0)],
-        "11.4.0": [("refresh_state_db", 0)],
-        "11.5.0": [("rollback", 324359)],
-    },
+    "mainnet": {},
+    "testnet3": {},
+    "testnet4": {},
+    "signet": {},
 }
 
 
@@ -106,6 +43,10 @@ MAX_EXPIRATION = 4 * 2016  # Two months
 
 MEMPOOL_BLOCK_HASH = "mempool"
 MEMPOOL_BLOCK_INDEX = 9999999
+# Monaparty: activation height of the protocol changes that are not enabled
+# (see monaparty/protocol_table.json). Must stay above MEMPOOL_BLOCK_INDEX,
+# otherwise the change is enabled while parsing the mempool.
+UNREACHABLE_BLOCK_INDEX = 99999999
 
 
 # SQLite3
@@ -117,13 +58,13 @@ OP_RETURN_MAX_SIZE = 80  # bytes
 
 
 # Currency agnosticism
-BTC = "BTC"
-XCP = "XCP"
+BTC = "MONA"
+XCP = "XMP"
 
-BTC_NAME = "Bitcoin"
-XCP_NAME = "Counterparty"
+BTC_NAME = "Monacoin"
+XCP_NAME = "Monaparty"
 APP_NAME = XCP_NAME.lower()
-FULL_APP_NAME = "Counterparty Core"
+FULL_APP_NAME = "Monaparty Core"
 LOGGER_NAME = APP_NAME
 
 DEFAULT_API_PORT_REGTEST = 24000
@@ -138,11 +79,12 @@ DEFAULT_RPC_PORT_TESTNET4 = 44100
 DEFAULT_RPC_PORT_SIGNET = 34100
 DEFAULT_RPC_PORT = 4100
 
-DEFAULT_BACKEND_PORT_REGTEST = 18443
-DEFAULT_BACKEND_PORT_TESTNET3 = 18332
-DEFAULT_BACKEND_PORT_TESTNET4 = 48332
-DEFAULT_BACKEND_PORT_SIGNET = 38332
-DEFAULT_BACKEND_PORT = 8332
+# Monacoin Core v0.20.4 RPC ports (src/chainparamsbase.cpp)
+DEFAULT_BACKEND_PORT_REGTEST = 19443
+DEFAULT_BACKEND_PORT_TESTNET3 = 19402
+DEFAULT_BACKEND_PORT_TESTNET4 = 19402
+DEFAULT_BACKEND_PORT_SIGNET = 19402
+DEFAULT_BACKEND_PORT = 9402
 
 DEFAULT_ZMQ_SEQUENCE_PORT_REGTEST = 29332
 DEFAULT_ZMQ_SEQUENCE_PORT_TESTNET3 = 19332
@@ -182,29 +124,36 @@ DEFAULT_HEALTHZ_SATURATION_GRACE_SECONDS = 5
 # genuine deadlock of the health process), never on ledger lag or saturation.
 DEFAULT_HEALTHZ_LIVENESS_HEARTBEAT_TIMEOUT_SECONDS = 30
 
-UNSPENDABLE_REGTEST = "mvCounterpartyXXXXXXXXXXXXXXW24Hef"
-UNSPENDABLE_TESTNET3 = "mvCounterpartyXXXXXXXXXXXXXXW24Hef"
-UNSPENDABLE_TESTNET4 = "mvCounterpartyXXXXXXXXXXXXXXW24Hef"
-UNSPENDABLE_SIGNET = "mvCounterpartyXXXXXXXXXXXXXXW24Hef"
-UNSPENDABLE_MAINNET = "1CounterpartyXXXXXXXXXXXXXXXUWLpVr"
+UNSPENDABLE_REGTEST = "msVB7uMdzAwgQuph5pL8Zb7aiYgjYoFH1q"
+UNSPENDABLE_TESTNET3 = "msVB7uMdzAwgQuph5pL8Zb7aiYgjYoFH1q"
+UNSPENDABLE_TESTNET4 = "msVB7uMdzAwgQuph5pL8Zb7aiYgjYoFH1q"
+UNSPENDABLE_SIGNET = "msVB7uMdzAwgQuph5pL8Zb7aiYgjYoFH1q"
+UNSPENDABLE_MAINNET = "MMonapartyMMMMMMMMMMMMMMMMMMMUzGgh"
 
 ADDRESSVERSION_TESTNET3 = b"\x6f"
 P2SH_ADDRESSVERSION_TESTNET3 = b"\xc4"
 PRIVATEKEY_VERSION_TESTNET3 = b"\xef"
 MAGIC_BYTES_TESTNET3 = b"\xfa\xbf\xb5\xda"  # For bip-0010
 
+# Monacoin testnet4 (src/chainparams.cpp). P2SH uses SCRIPT_ADDRESS2 (117).
 ADDRESSVERSION_TESTNET4 = b"\x6f"
-P2SH_ADDRESSVERSION_TESTNET4 = b"\xc4"
+P2SH_ADDRESSVERSION_TESTNET4 = b"\x75"
 PRIVATEKEY_VERSION_TESTNET4 = b"\xef"
-MAGIC_BYTES_TESTNET4 = b"\xfa\xbf\xb5\xda"  # For bip-0010
+MAGIC_BYTES_TESTNET4 = b"\xfd\xd2\xc8\xf1"  # For bip-0010
 
-ADDRESSVERSION_MAINNET = b"\x00"
-P2SH_ADDRESSVERSION_MAINNET = b"\x05"
-PRIVATEKEY_VERSION_MAINNET = b"\x80"
-MAGIC_BYTES_MAINNET = b"\xf9\xbe\xb4\xd9"  # For bip-0010
+# Monacoin mainnet (src/chainparams.cpp). P2SH uses SCRIPT_ADDRESS2 (55, "P...");
+# the old SCRIPT_ADDRESS (5) is not used by Monaparty. WIF is SECRET_KEY (176).
+ADDRESSVERSION_MAINNET = b"\x32"
+P2SH_ADDRESSVERSION_MAINNET = b"\x37"
+PRIVATEKEY_VERSION_MAINNET = b"\xb0"
+MAGIC_BYTES_MAINNET = b"\xfb\xc0\xb6\xdb"  # For bip-0010
+
+BECH32_HRP_MAINNET = "mona"
+BECH32_HRP_TESTNET4 = "tmona"
+BECH32_HRP_REGTEST = "rmona"
 
 ADDRESSVERSION_REGTEST = b"\x6f"
-P2SH_ADDRESSVERSION_REGTEST = b"\xc4"
+P2SH_ADDRESSVERSION_REGTEST = b"\x75"
 PRIVATEKEY_VERSION_REGTEST = b"\xef"
 MAGIC_BYTES_REGTEST = b"\xda\xb5\xbf\xfa"
 
@@ -219,15 +168,16 @@ BURN_START_TESTNET3 = 310000
 BURN_END_TESTNET3 = 99999999  # in a very long time...
 OLD_BURN_END_TESTNET3 = 4017708  # in a very long time...
 
-BLOCK_FIRST_TESTNET4 = 63240
-BLOCK_FIRST_TESTNET4_HASH = "00000000ffa7082b07d16d8ee02d275ad80a4450350e53835f0f264d72b36cd7"
-BURN_START_TESTNET4 = 63240
-BURN_END_TESTNET4 = 4017708
+# Monaparty testnet (Monacoin testnet4). The hash is the Monacoin block 79400.
+BLOCK_FIRST_TESTNET4 = 79400
+BLOCK_FIRST_TESTNET4_HASH = "db6f93351af7153135008dee4e8ab6d6d5f1961bd74e216ca2498c91a5f7af3c"
+BURN_START_TESTNET4 = 79400
+BURN_END_TESTNET4 = 91500000
 
-BLOCK_FIRST_MAINNET = 278270
-BLOCK_FIRST_MAINNET_HASH = "00000000000000017bac9a8e85660ad348050c789922d5f8fe544d473368be1a"
-BURN_START_MAINNET = 278310
-BURN_END_MAINNET = 283810
+BLOCK_FIRST_MAINNET = 1158585
+BLOCK_FIRST_MAINNET_HASH = "8d347ca2677f41f863bab03d28e13ceed52c6618fba29e6ea3a9e3cf2d190618"
+BURN_START_MAINNET = 1166000
+BURN_END_MAINNET = 1179440
 
 BLOCK_FIRST_REGTEST = 101
 BLOCK_FIRST_REGTEST_HASH = "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"
@@ -242,9 +192,10 @@ BURN_END_SIGNET = 999999999
 
 # Protocol defaults
 # NOTE: If the DUST_SIZE constants are changed, they MUST also be changed in counterblockd/lib/config.py as well
-DEFAULT_REGULAR_DUST_SIZE = 546
-DEFAULT_MULTISIG_DUST_SIZE = 1000  # OMFG: We been overpaying by 10x for years (7800!=780) <https://bitcointalk.org/index.php?topic=528023.msg7469941#msg7469941>
-DEFAULT_SEGWIT_DUST_SIZE = 330
+# Monaparty (Monacoin) dust sizes, same as counterparty-lib v9 (Monaparty).
+DEFAULT_REGULAR_DUST_SIZE = 54600
+DEFAULT_MULTISIG_DUST_SIZE = 78000
+DEFAULT_SEGWIT_DUST_SIZE = 54600  # v9 has no separate segwit dust size
 DEFAULT_OP_RETURN_VALUE = 0
 DEFAULT_FEE_PER_KB_ESTIMATE_SMART = 1024
 DEFAULT_FEE_PER_KB = 25000  # sane/low default, also used as minimum when estimated fee is used
@@ -293,7 +244,8 @@ API_MAX_BACKEND_RPC_CALLS = 1000
 
 MPMA_LIMIT = 1000
 
-PROTOCOL_CHANGES_URL = "https://counterparty.io/protocol_changes.json"
+# Monaparty: no remote version check (the upstream file describes Bitcoin heights).
+PROTOCOL_CHANGES_URL = None
 # PROTOCOL_CHANGES_URL = "https://raw.githubusercontent.com/CounterpartyXCP/counterparty-core/refs/heads/master/counterparty-core/counterpartycore/protocol_changes.json"
 
 
@@ -328,16 +280,18 @@ def _bootstrap_urls(bootstrap_version=BOOTSTRAP_VERSION):
     return urls
 
 
-BOOTSTRAP_URLS = _bootstrap_urls()
+# Monaparty: no bootstrap snapshots are published yet. Use --bootstrap-url.
+BOOTSTRAP_URLS = {}
 
 API_MAX_LOG_SIZE = (
     10 * 1024 * 1024
 )  # max log size of 20 MB before rotation (make configurable later)
 API_MAX_LOG_COUNT = 10
 
-NO_TELEMETRY = False
+# Monaparty: telemetry is off (the upstream endpoint collects Counterparty nodes).
+NO_TELEMETRY = True
 TELEMETRY_INTERVAL = 5 * 60
-INFLUX_DB_URL = "http://telemetry.counterparty.io:8086"
+INFLUX_DB_URL = None
 INFLUX_DB_TOKEN = (
     "7iViyy6TEVwmpH-YPE7shO36fzfGsyVYm0DC2tuLv0ZDTLp5uqRTW2Zv9IBcujF5zQRV6mauGdb1W3n7UrUu6A=="  # noqa S105 # nosec B105
 )
