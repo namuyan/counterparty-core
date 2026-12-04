@@ -1,0 +1,270 @@
+{
+  "_doc": "Monaparty の有効化高の正本。tools/gen_protocol_changes.py が protocol_changes.json と counterparty-rs の Heights を作る。値は mainnet = block_index、testnet = testnet4_block_index（Monacoin の testnet4）。",
+  "sentinel": 99999999,
+  "legacy_threshold": 333500,
+  "legacy_note": "upstream の高さが legacy_threshold 未満で explicit に無い項目は、v9 でコードに直書きされていた古い挙動。Monaparty の開始（mainnet 1,158,585 / testnet 79,400）より前に有効なので 0 にする",
+  "frozen_note": "explicit に無く legacy_threshold 以上の項目は upstream 由来の新機能。第 1 段階では sentinel（凍結）。値の項目は mainnet の最も古い値を全高さで使う",
+  "value_overrides": {},
+  "explicit": {
+    "hotfix_integer_overflow": {
+      "mainnet": 0,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "numeric_asset_names": {
+      "mainnet": 333500,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "multisig_addresses": {
+      "mainnet": 333500,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "send_destination_required": {
+      "mainnet": 333500,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "contracts_only_xcp_balances": {
+      "mainnet": 333500,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "hotfix_numeric_assets": {
+      "mainnet": 334000,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "better_single_source_destination": {
+      "mainnet": 335000,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "disable_rps": {
+      "mainnet": 352000,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "null_data_check": {
+      "mainnet": 352000,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "max_fee_fraction": {
+      "mainnet": 401278,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "p2sh_addresses": {
+      "mainnet": 423888,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "broadcast_invalid_check": {
+      "mainnet": 423888,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "first_input_is_source": {
+      "mainnet": 423888,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "broadcast_pack_text": {
+      "mainnet": 423888,
+      "testnet": 861987,
+      "source": "v9"
+    },
+    "bytespersigop": {
+      "mainnet": 423888,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "integer_overflow_fix": {
+      "mainnet": 441563,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "subassets": {
+      "mainnet": 467417,
+      "testnet": 0,
+      "source": "v9"
+    },
+    "short_tx_type_id": {
+      "mainnet": 489956,
+      "testnet": 350000,
+      "source": "v9"
+    },
+    "enhanced_sends": {
+      "mainnet": 489956,
+      "testnet": 350000,
+      "source": "v9"
+    },
+    "options_require_memo": {
+      "mainnet": 489956,
+      "testnet": 350000,
+      "source": "v9"
+    },
+    "issuance_lock_fix": {
+      "mainnet": 489956,
+      "testnet": 350000,
+      "source": "v9"
+    },
+    "delisted_assets": {
+      "mainnet": 1463600,
+      "testnet": 317777,
+      "source": "v9-monaparty-only",
+      "xmpip": "XMPIP-0003"
+    },
+    "non_reassignable_assets": {
+      "mainnet": 1463600,
+      "testnet": 317777,
+      "source": "v9-monaparty-only",
+      "xmpip": "XMPIP-0004"
+    },
+    "btc_order_filled": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "btc_order_minimum": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "btc_sell_expire_on_match_expire": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "inmutable_fee_fraction": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "segwit_support": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "destroy_reactivated": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "sweep_send": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "dispensers": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "mpma_sends": {
+      "mainnet": 2145000,
+      "testnet": 960000,
+      "source": "v9"
+    },
+    "hotfix_dispensers_with_non_p2pkh": {
+      "mainnet": 2145000,
+      "testnet": 975000,
+      "source": "v9"
+    },
+    "enable_vendable_fix": {
+      "mainnet": 2145000,
+      "testnet": 975000,
+      "source": "v9-monaparty-only",
+      "xmpip": "XMPIP-0005"
+    },
+    "fee_revision_2021_1q": {
+      "mainnet": 2270000,
+      "testnet": 1080000,
+      "source": "v9-monaparty-only",
+      "xmpip": "XMPIP-0009"
+    },
+    "utf-8_codec_fixes": {
+      "mainnet": 2270000,
+      "testnet": 1080000,
+      "source": "v9-monaparty-only"
+    },
+    "nondivisible_dividend_fix": {
+      "mainnet": 2323232,
+      "testnet": 1120000,
+      "source": "v9"
+    },
+    "dont_credit_zero_dividend": {
+      "mainnet": 2323232,
+      "testnet": 1120000,
+      "source": "v9"
+    },
+    "mpma_validationfix_2323232": {
+      "mainnet": 2323232,
+      "testnet": 1120000,
+      "source": "v9-monaparty-only"
+    },
+    "non_fungible_assets": {
+      "mainnet": 2323232,
+      "testnet": 1120000,
+      "source": "v9-monaparty-only",
+      "xmpip": "XMPIP-0020"
+    },
+    "btc_order_minimum_adjustment_1": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "v9",
+      "note": "v9 で未有効（9,999,999 以上）。凍結"
+    },
+    "zero_quantity_value_adjustment_1": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "v9",
+      "note": "v9 で未有効（9,999,999 以上）。凍結"
+    },
+    "triggers": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "v9-monaparty-only",
+      "xmpip": "XMPIP-0015",
+      "note": "v9 で未有効（9,999,999 以上）。凍結"
+    },
+    "pascal_string_removed": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "v9",
+      "note": "v9 で未有効（9,999,999 以上）。凍結"
+    },
+    "p2sh_encoding": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "v9",
+      "note": "v9 で未有効（9,999,999 以上）。凍結"
+    },
+    "dispensers_in_holders": {
+      "mainnet": 0,
+      "testnet": 0,
+      "source": "v9-equivalent",
+      "note": "v9 は高さの条件なしで dispenser の預け分を配当の保有者に含める"
+    },
+    "correct_segwit_txids": {
+      "mainnet": 0,
+      "testnet": 0,
+      "source": "v9-equivalent",
+      "note": "v9 は最初から txid（wtxid にしない）"
+    },
+    "p2sh_dispensers_support": {
+      "mainnet": 2145000,
+      "testnet": 975000,
+      "source": "v9-equivalent",
+      "note": "v9 は hotfix_dispensers_with_non_p2pkh 以後に P2SH・segwit の出力も dispense の宛先に数える"
+    },
+    "mpma_subasset_support": {
+      "mainnet": 2323232,
+      "testnet": 1120000,
+      "source": "v9-equivalent",
+      "note": "v9 は mpma_validationfix_2323232 以後にサブアセット名を解決する（v11 では compose 側の分岐）"
+    }
+  }
+}

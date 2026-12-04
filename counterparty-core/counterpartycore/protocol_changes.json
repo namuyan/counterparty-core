@@ -3,7 +3,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 281237,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -12,7 +12,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 283272,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -21,7 +21,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 284501,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -30,7 +30,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 286000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -39,7 +39,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 286500,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -48,7 +48,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 287800,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -57,7 +57,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 288151,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -66,7 +66,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 291700,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -75,7 +75,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 292000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -84,7 +84,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 293000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -93,7 +93,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 294000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -102,7 +102,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 294500,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -111,7 +111,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 296000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -120,7 +120,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 297000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -129,7 +129,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 308000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -138,7 +138,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 308500,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -147,7 +147,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 310000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -156,7 +156,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 310500,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -165,7 +165,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 312500,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -174,7 +174,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 313900,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -183,7 +183,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 314250,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -192,7 +192,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 315000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -201,7 +201,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 317500,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -210,7 +210,7 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 320000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
@@ -219,18 +219,17 @@
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 330000,
+        "block_index": 0,
         "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
-
     "numeric_asset_names": {
         "minimum_version_major": 9,
         "minimum_version_minor": 47,
         "minimum_version_revision": 1,
         "block_index": 333500,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -239,7 +238,7 @@
         "minimum_version_minor": 47,
         "minimum_version_revision": 1,
         "block_index": 333500,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -248,7 +247,7 @@
         "minimum_version_minor": 47,
         "minimum_version_revision": 1,
         "block_index": 333500,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -257,7 +256,7 @@
         "minimum_version_minor": 47,
         "minimum_version_revision": 1,
         "block_index": 333500,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -266,7 +265,7 @@
         "minimum_version_minor": 48,
         "minimum_version_revision": 0,
         "block_index": 335000,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -275,7 +274,7 @@
         "minimum_version_minor": 49,
         "minimum_version_revision": 0,
         "block_index": 334000,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -284,7 +283,7 @@
         "minimum_version_minor": 50,
         "minimum_version_revision": 0,
         "block_index": 0,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -293,7 +292,7 @@
         "minimum_version_minor": 51,
         "minimum_version_revision": 0,
         "block_index": 352000,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -302,7 +301,7 @@
         "minimum_version_minor": 51,
         "minimum_version_revision": 0,
         "block_index": 352000,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -311,7 +310,7 @@
         "minimum_version_minor": 54,
         "minimum_version_revision": 0,
         "block_index": 401278,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -320,7 +319,7 @@
         "minimum_version_minor": 52,
         "minimum_version_revision": 9,
         "block_index": 423888,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -329,7 +328,7 @@
         "minimum_version_minor": 55,
         "minimum_version_revision": 0,
         "block_index": 423888,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -338,7 +337,7 @@
         "minimum_version_minor": 55,
         "minimum_version_revision": 0,
         "block_index": 423888,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -348,15 +347,15 @@
         "minimum_version_revision": 0,
         "block_index": 423888,
         "testnet3_block_index": 861987,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "testnet4_block_index": 861987,
+        "signet_block_index": 861987
     },
     "bytespersigop": {
         "minimum_version_major": 9,
         "minimum_version_minor": 54,
         "minimum_version_revision": 0,
         "block_index": 423888,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -365,7 +364,7 @@
         "minimum_version_minor": 54,
         "minimum_version_revision": 0,
         "block_index": 441563,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -374,7 +373,7 @@
         "minimum_version_minor": 55,
         "minimum_version_revision": 2,
         "block_index": 467417,
-         "testnet3_block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -383,151 +382,151 @@
         "minimum_version_minor": 55,
         "minimum_version_revision": 3,
         "block_index": 489956,
-        "testnet3_block_index": 1179400,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "testnet3_block_index": 350000,
+        "testnet4_block_index": 350000,
+        "signet_block_index": 350000
     },
     "enhanced_sends": {
         "minimum_version_major": 9,
         "minimum_version_minor": 55,
         "minimum_version_revision": 3,
         "block_index": 489956,
-        "testnet3_block_index": 1179400,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "testnet3_block_index": 350000,
+        "testnet4_block_index": 350000,
+        "signet_block_index": 350000
     },
     "options_require_memo": {
         "minimum_version_major": 9,
         "minimum_version_minor": 55,
         "minimum_version_revision": 3,
         "block_index": 489956,
-        "testnet3_block_index": 1179400,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "testnet3_block_index": 350000,
+        "testnet4_block_index": 350000,
+        "signet_block_index": 350000
     },
     "issuance_lock_fix": {
         "minimum_version_major": 9,
         "minimum_version_minor": 55,
         "minimum_version_revision": 3,
         "block_index": 489956,
-        "testnet3_block_index": 1179400,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "testnet3_block_index": 350000,
+        "testnet4_block_index": 350000,
+        "signet_block_index": 350000
     },
     "btc_order_filled": {
         "minimum_version_major": 9,
         "minimum_version_minor": 56,
         "minimum_version_revision": 0,
-        "block_index": 557236,
-        "testnet3_block_index": 1440200,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "btc_order_minimum": {
         "minimum_version_major": 9,
         "minimum_version_minor": 56,
         "minimum_version_revision": 0,
-        "block_index": 557236,
-        "testnet3_block_index": 1440200,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "btc_sell_expire_on_match_expire": {
         "minimum_version_major": 9,
         "minimum_version_minor": 56,
         "minimum_version_revision": 0,
-        "block_index": 557236,
-        "testnet3_block_index": 1440200,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "inmutable_fee_fraction": {
         "minimum_version_major": 9,
         "minimum_version_minor": 56,
         "minimum_version_revision": 0,
-        "block_index": 557236,
-        "testnet3_block_index": 1440200,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "segwit_support": {
         "minimum_version_major": 9,
         "minimum_version_minor": 56,
         "minimum_version_revision": 0,
-        "block_index": 557236,
-        "testnet3_block_index": 1440200,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "destroy_reactivated": {
         "minimum_version_major": 9,
         "minimum_version_minor": 56,
         "minimum_version_revision": 0,
-        "block_index": 557236,
-        "testnet3_block_index": 1440200,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "p2sh_encoding": {
         "minimum_version_major": 9,
         "minimum_version_minor": 57,
         "minimum_version_revision": 0,
-        "block_index": 585538,
-        "testnet3_block_index": 1569194,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "sweep_send": {
         "minimum_version_major": 9,
         "minimum_version_minor": 57,
         "minimum_version_revision": 0,
-        "block_index": 585538,
-        "testnet3_block_index": 1569194,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "dispensers": {
         "minimum_version_major": 9,
         "minimum_version_minor": 57,
         "minimum_version_revision": 0,
-        "block_index": 585538,
-        "testnet3_block_index": 1569194,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "mpma_sends": {
         "minimum_version_major": 9,
         "minimum_version_minor": 58,
         "minimum_version_revision": 0,
-        "block_index": 616614,
-        "testnet3_block_index": 1569194,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 960000,
+        "testnet4_block_index": 960000,
+        "signet_block_index": 960000
     },
     "zero_quantity_value_adjustment_1": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 0,
-        "block_index": 660000,
-        "testnet3_block_index": 1666479,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "btc_order_minimum_adjustment_1": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 0,
-        "block_index": 660000,
-        "testnet3_block_index": 1666479,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "dispensers_in_holders": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 0,
-        "block_index": 660000,
-        "testnet3_block_index": 1666479,
+        "block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -535,26 +534,26 @@
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 0,
-        "block_index": 660000,
-        "testnet3_block_index": 1666479,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2323232,
+        "testnet3_block_index": 1120000,
+        "testnet4_block_index": 1120000,
+        "signet_block_index": 1120000
     },
     "hotfix_dispensers_with_non_p2pkh": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 0,
-        "block_index": 660000,
-        "testnet3_block_index": 1666625,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 975000,
+        "testnet4_block_index": 975000,
+        "signet_block_index": 975000
     },
     "correct_segwit_txids": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 0,
-        "block_index": 662000,
-        "testnet3_block_index": 1666625,
+        "block_index": 0,
+        "testnet3_block_index": 0,
         "testnet4_block_index": 0,
         "signet_block_index": 0
     },
@@ -562,187 +561,145 @@
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 3,
-        "block_index": 670000,
-        "testnet3_block_index": 1666625,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2323232,
+        "testnet3_block_index": 1120000,
+        "testnet4_block_index": 1120000,
+        "signet_block_index": 1120000
     },
     "dont_credit_zero_dividend": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 3,
-        "block_index": 670000,
-        "testnet3_block_index": 1666625,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2323232,
+        "testnet3_block_index": 1120000,
+        "testnet4_block_index": 1120000,
+        "signet_block_index": 1120000
     },
     "p2sh_dispensers_support": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 724000,
-        "testnet3_block_index": 2163328,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 2145000,
+        "testnet3_block_index": 975000,
+        "testnet4_block_index": 975000,
+        "signet_block_index": 975000
     },
     "pascal_string_removed": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 745825,
-        "testnet3_block_index": 2287021,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "oracle_dispensers": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 753500,
-        "testnet3_block_index": 2288000,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "cip03": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 753500,
-        "testnet3_block_index": 2288000,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "issuance_asset_serialization_format": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": ">QQ??If"
-            },
-            "753500": {
-                "value": ">QQ???"
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": ">QQ??If"
-            },
-            "2288000": {
-                "value": ">QQ???If"
-            },
-            "2342000": {
-                "value": ">QQ????If"
-            },
-            "2343963": {
-                "value": ">QQ???"
             }
         },
         "testnet4": {
-            "1": {
-                "value": ">QQ???"
+            "0": {
+                "value": ">QQ??If"
             }
         },
         "signet": {
-            "1": {
-                "value": ">QQ???"
+            "0": {
+                "value": ">QQ??If"
             }
         }
     },
     "issuance_asset_serialization_length": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": 26
-            },
-            "753500": {
-                "value": 19
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": 26
-            },
-            "2288000": {
-                "value": 27
-            },
-            "2342000": {
-                "value": 28
-            },
-            "2343963": {
-                "value": 19
             }
         },
         "testnet4": {
-            "1": {
-                "value": 19
+            "0": {
+                "value": 26
             }
         },
         "signet": {
-            "1": {
-                "value": 19
+            "0": {
+                "value": 26
             }
         }
     },
     "issuance_subasset_serialization_format": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": ">QQ?B"
-            },
-            "753500": {
-                "value": ">QQ???B"
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": ">QQ?B"
-            },
-            "2288000": {
-                "value": ">QQ??B"
-            },
-            "2342000": {
-                "value": ">QQ???B"
             }
         },
         "testnet4": {
-            "1": {
-                "value": ">QQ???B"
+            "0": {
+                "value": ">QQ?B"
             }
         },
         "signet": {
-            "1": {
-                "value": ">QQ???B"
+            "0": {
+                "value": ">QQ?B"
             }
         }
     },
     "issuance_subasset_serialization_length": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": 18
-            },
-            "753500": {
-                "value": 20
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": 18
-            },
-            "2288000": {
-                "value": 19
-            },
-            "2342000": {
-                "value": 20
             }
         },
         "testnet4": {
-            "1": {
-                "value": 20
+            "0": {
+                "value": 18
             }
         },
         "signet": {
-            "1": {
-                "value": 20
+            "0": {
+                "value": 18
             }
         }
     },
@@ -750,196 +707,172 @@
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 734000,
-        "testnet3_block_index": 2220229,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "dispenser_parsing_validation": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 751485,
-        "testnet3_block_index": 2344637,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "prevout_segwit_fix": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 718318,
-        "testnet3_block_index": 2135609,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "issuance_callability_parameters_removal": {
         "minimum_version_major": 9,
         "minimum_version_minor": 60,
         "minimum_version_revision": 2,
-        "block_index": 819300,
-        "testnet3_block_index": 2412394,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "issuance_backwards_compatibility": {
         "minimum_version_major": 9,
         "minimum_version_minor": 60,
         "minimum_version_revision": 2,
-        "block_index": 819300,
-        "testnet3_block_index": 2422000,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "zero_balance_ownership_sweep_fix": {
         "minimum_version_major": 9,
         "minimum_version_minor": 60,
         "minimum_version_revision": 2,
-        "block_index": 819300,
-        "testnet3_block_index": 2505725,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "dispenser_origin_permission_extended": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 819300,
-        "testnet3_block_index": 2499850,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "multiple_dispenses": {
         "minimum_version_major": 9,
         "minimum_version_minor": 59,
         "minimum_version_revision": 6,
-        "block_index": 819300,
-        "testnet3_block_index": 2420996,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "issuance_description_special_null": {
         "minimum_version_major": 9,
         "minimum_version_minor": 60,
         "minimum_version_revision": 2,
-        "block_index": 819300,
-        "testnet3_block_index": 2505725,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "max_dispenses_limit": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": 0
-            },
-            "819300": {
-                "value": 1000
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": 0
-            },
-            "2535092": {
-                "value": 1000
             }
         },
         "testnet4": {
-            "1": {
-                "value": 1000
+            "0": {
+                "value": 0
             }
         },
         "signet": {
-            "1": {
-                "value": 1000
+            "0": {
+                "value": 0
             }
         }
     },
     "dispenser_close_delay": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": 0
-            },
-            "819300": {
-                "value": 5
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": 0
-            },
-            "2505725": {
-                "value": 5
             }
         },
         "testnet4": {
-            "1": {
-                "value": 5
+            "0": {
+                "value": 0
             }
         },
         "signet": {
-            "1": {
-                "value": 5
+            "0": {
+                "value": 0
             }
         }
     },
     "max_refills": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": 0
-            },
-            "819300": {
-                "value": 5
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": 0
-            },
-            "2535092": {
-                "value": 5
             }
         },
         "testnet4": {
-            "1": {
-                "value": 5
+            "0": {
+                "value": 0
             }
         },
         "signet": {
-            "1": {
-                "value": 5
+            "0": {
+                "value": 0
             }
         }
     },
     "sweep_antispam_fee": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": 0
-            },
-            "819300": {
-                "value": 0.001
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": 0
-            },
-            "2535092": {
-                "value": 0.001
             }
         },
         "testnet4": {
-            "1": {
-                "value": 0.001
+            "0": {
+                "value": 0
             }
         },
         "signet": {
-            "1": {
-                "value": 0.001
+            "0": {
+                "value": 0
             }
         }
     },
@@ -947,242 +880,112 @@
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "disable_vanilla_btc_dispense": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "dispenser_must_be_created_by_source": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "expire_order_matches_then_orders": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fairminter": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "lockable_issuance_descriptions": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "utxo_support": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "free_subassets": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "allow_subassets_on_numerics": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fix_min_btc_quantity": {
         "minimum_version_major": 10,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 866000,
-        "testnet3_block_index": 2925800,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fee_parameters": {
         "minimum_version_major": 0,
         "mainnet": {
-            "1": {
+            "0": {
                 "value": null
-            },
-            "866000": {
-                "value": {
-                    "100": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "101": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "70": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "120": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "121": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    }
-                }
             }
         },
         "testnet3": {
-            "1": {
+            "0": {
                 "value": null
-            },
-            "2925800": {
-                "value": {
-                    "100": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "101": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "70": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "120": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "121": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    }
-                }
             }
         },
         "testnet4": {
-            "1": {
-                "value": {
-                    "100": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "101": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "70": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "120": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "121": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    }
-                }
+            "0": {
+                "value": null
             }
         },
         "signet": {
-            "1": {
-                "value": {
-                    "100": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "101": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "70": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "120": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    },
-                    "121": {
-                        "fee_lower_threshold": 3,
-                        "fee_upper_threshold": 15,
-                        "base_fee": 1,
-                        "fee_sigmoid_k": 1
-                    }
-                }
+            "0": {
+                "value": null
             }
         }
     },
@@ -1190,344 +993,414 @@
         "minimum_version_major": 10,
         "minimum_version_minor": 6,
         "minimum_version_revision": 0,
-        "block_index": 868300,
-        "testnet3_block_index": 3195137,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "spend_utxo_to_detach": {
         "minimum_version_major": 10,
         "minimum_version_minor": 6,
         "minimum_version_revision": 2,
-        "block_index": 871900,
-        "testnet3_block_index": 3195137,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "partial_mint_to_reach_hard_cap": {
         "minimum_version_major": 10,
         "minimum_version_minor": 6,
         "minimum_version_revision": 2,
-        "block_index": 871900,
-        "testnet3_block_index": 3195137,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fix_get_issuances": {
         "minimum_version_major": 10,
         "minimum_version_minor": 6,
         "minimum_version_revision": 2,
-        "block_index": 871900,
-        "testnet3_block_index": 3195137,
-        "testnet4_block_index": 0,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "taproot_support": {
         "minimum_version_major": 11,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 902000,
-        "testnet3_block_index": 4410000,
-        "testnet4_block_index": 85000,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fairminter_v2": {
         "minimum_version_major": 11,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 902000,
-        "testnet3_block_index": 4410000,
-        "testnet4_block_index": 85000,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "p2sh_disabled": {
         "minimum_version_major": 11,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 902000,
-        "testnet3_block_index": 4410000,
-        "testnet4_block_index": 85000,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fix_is_segwit": {
         "minimum_version_major": 11,
         "minimum_version_minor": 0,
         "minimum_version_revision": 0,
-        "block_index": 902000,
-        "testnet3_block_index": 4410000,
-        "testnet4_block_index": 85000,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fix_sort_bet_matches": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "canonical_subasset_compact": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "check_btcpay_destination": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fix_attach_op_return_check": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "extended_mime_types_support": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "ordinals_metadata_support": {
-        "_comment": "The gate is enforced by the Rust deserializer only (Heights::new in counterparty-rs/src/indexer/config.rs); nothing in Python reads it. The v11.1.0 release pass bumped these heights along with every other pending change, but config.rs was never updated, so the feature never activated on mainnet/testnet3/testnet4. These heights now schedule a real activation and MUST stay in sync with config.rs. Signet and regtest have had it enabled since block 0 and their bootstrap snapshots depend on that, so their heights must stay 0.",
         "minimum_version_major": 11,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 971700,
-        "testnet3_block_index": 5166000,
-        "testnet4_block_index": 155500,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "indefinite_orders": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "amm_pools": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "catch_invalid_dispenser_asset_id": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "subasset_compact_expand_cap": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "persist_invalid_sweep": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fairminter_integer_fee_paid": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "dispense_skip_unusable_oracle_price": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "broadcast_safe_unpack": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "broadcast_safe_validate": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "issuance_safe_unpack": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "issuance_safe_validate": {
         "minimum_version_major": 11,
         "minimum_version_minor": 1,
         "minimum_version_revision": 0,
-        "block_index": 952800,
-        "testnet3_block_index": 4961300,
-        "testnet4_block_index": 136300,
-        "signet_block_index": 310300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "sweep_skip_zero_balances": {
         "minimum_version_major": 11,
         "minimum_version_minor": 2,
         "minimum_version_revision": 0,
-        "block_index": 961100,
-        "testnet3_block_index": 5064400,
-        "testnet4_block_index": 147200,
-        "signet_block_index": 316200
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fix_fairminter_commission_minimum": {
         "minimum_version_major": 11,
         "minimum_version_minor": 2,
         "minimum_version_revision": 0,
-        "block_index": 961100,
-        "testnet3_block_index": 5064400,
-        "testnet4_block_index": 147200,
-        "signet_block_index": 316200
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "multisig_utxo_addresses": {
         "minimum_version_major": 11,
         "minimum_version_minor": 2,
         "minimum_version_revision": 0,
-        "block_index": 961100,
-        "testnet3_block_index": 5064400,
-        "testnet4_block_index": 147200,
-        "signet_block_index": 316200
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "issuance_callable_lock_fix": {
         "minimum_version_major": 11,
         "minimum_version_minor": 2,
         "minimum_version_revision": 0,
-        "block_index": 961100,
-        "testnet3_block_index": 5064400,
-        "testnet4_block_index": 147200,
-        "signet_block_index": 316200
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fairmint_pool": {
         "minimum_version_major": 11,
         "minimum_version_minor": 2,
         "minimum_version_revision": 0,
-        "block_index": 961100,
-        "testnet3_block_index": 5064400,
-        "testnet4_block_index": 147200,
-        "signet_block_index": 0
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fix_pool_best_price_routing": {
         "minimum_version_major": 11,
         "minimum_version_minor": 2,
         "minimum_version_revision": 0,
-        "block_index": 961100,
-        "testnet3_block_index": 5064400,
-        "testnet4_block_index": 147200,
-        "signet_block_index": 316200
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "fix_pool_deposit_product_overflow": {
         "minimum_version_major": 11,
         "minimum_version_minor": 2,
         "minimum_version_revision": 0,
-        "block_index": 961100,
-        "testnet3_block_index": 5064400,
-        "testnet4_block_index": 147200,
-        "signet_block_index": 316200
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "enforce_utxo_vout_max": {
         "minimum_version_major": 11,
         "minimum_version_minor": 2,
         "minimum_version_revision": 0,
-        "block_index": 961100,
-        "testnet3_block_index": 5064400,
-        "testnet4_block_index": 147200,
-        "signet_block_index": 316200
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "correct_transaction_fee": {
         "minimum_version_major": 11,
         "minimum_version_minor": 3,
         "minimum_version_revision": 0,
-        "block_index": 966200,
-        "testnet3_block_index": 5166000,
-        "testnet4_block_index": 153700,
-        "signet_block_index": 321300
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "reject_non_finite_broadcast": {
         "minimum_version_major": 11,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 971700,
-        "testnet3_block_index": 5166000,
-        "testnet4_block_index": 155500,
-        "signet_block_index": 325500
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "reject_negative_fee_fraction": {
         "minimum_version_major": 11,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 971700,
-        "testnet3_block_index": 5166000,
-        "testnet4_block_index": 155500,
-        "signet_block_index": 325500
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "mpma_taproot_support": {
         "minimum_version_major": 11,
         "minimum_version_minor": 4,
         "minimum_version_revision": 0,
-        "block_index": 971700,
-        "testnet3_block_index": 5166000,
-        "testnet4_block_index": 155500,
-        "signet_block_index": 325500
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     },
     "require_reveal_source_signature": {
-        "_comment": "GHSA-q27c-r246-f6qw. An inscription reveal is attributed to the funder of its commit only when it is a tapscript spend of a P2TR commit through a canonical envelope whose OP_CHECKSIG key is a key of that funder (see counterparty-rs/src/reveal.rs). The heights are the blocks each chain is expected to reach at 2026-09-30 15:00 UTC, about two hours after the v11.5.0 release, so operators have a window to upgrade before the rule takes effect. The `11.5.0` rollback in UPGRADE_ACTIONS (config.py) mirrors these heights: it is a no-op for a node upgrading below them, and recovers a node that stayed on v11.4.0 past them. The rule cannot be applied retroactively: every commit/reveal composed before v11.5.0 closes its envelope with a throwaway key and would be rejected. Enforced by the Python parser only (gettxinfo.check_reveal_source_signature); the Rust deserializer keeps detecting reveals by shape.",
         "minimum_version_major": 11,
         "minimum_version_minor": 5,
         "minimum_version_revision": 0,
-        "block_index": 969320,
-        "testnet3_block_index": 5151805,
-        "testnet4_block_index": 154564,
-        "signet_block_index": 324359
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
+    },
+    "delisted_assets": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 1463600,
+        "testnet3_block_index": 317777,
+        "testnet4_block_index": 317777,
+        "signet_block_index": 317777
+    },
+    "non_reassignable_assets": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 1463600,
+        "testnet3_block_index": 317777,
+        "testnet4_block_index": 317777,
+        "signet_block_index": 317777
+    },
+    "enable_vendable_fix": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 2145000,
+        "testnet3_block_index": 975000,
+        "testnet4_block_index": 975000,
+        "signet_block_index": 975000
+    },
+    "fee_revision_2021_1q": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 2270000,
+        "testnet3_block_index": 1080000,
+        "testnet4_block_index": 1080000,
+        "signet_block_index": 1080000
+    },
+    "utf-8_codec_fixes": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 2270000,
+        "testnet3_block_index": 1080000,
+        "testnet4_block_index": 1080000,
+        "signet_block_index": 1080000
+    },
+    "mpma_validationfix_2323232": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 2323232,
+        "testnet3_block_index": 1120000,
+        "testnet4_block_index": 1120000,
+        "signet_block_index": 1120000
+    },
+    "non_fungible_assets": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 2323232,
+        "testnet3_block_index": 1120000,
+        "testnet4_block_index": 1120000,
+        "signet_block_index": 1120000
+    },
+    "triggers": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     }
 }
