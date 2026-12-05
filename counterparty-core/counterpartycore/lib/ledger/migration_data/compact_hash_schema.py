@@ -500,7 +500,7 @@ VIEWS_AFTER_REWRITE = [
         ) WHERE status = 'pending'
          UNION ALL
         SELECT * FROM (
-            SELECT 'XCP' AS asset, (SELECT address FROM address_list WHERE address_id = source) AS address, wager_remaining AS quantity,
+            SELECT 'XMP' AS asset, (SELECT address FROM address_list WHERE address_id = source) AS address, wager_remaining AS quantity,
             hex_lower(tx_hash) AS escrow, MAX(rowid) AS rowid, CONCAT('open_bet_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'open_bet' AS holding_type, status
             FROM bets
@@ -508,7 +508,7 @@ VIEWS_AFTER_REWRITE = [
         ) WHERE status = 'open'
          UNION ALL
         SELECT * FROM (
-            SELECT 'XCP' AS asset, (SELECT address FROM address_list WHERE address_id = tx0_address) AS address, forward_quantity AS quantity,
+            SELECT 'XMP' AS asset, (SELECT address FROM address_list WHERE address_id = tx0_address) AS address, forward_quantity AS quantity,
             hex_lower(tx0_hash) || '_' || hex_lower(tx1_hash) AS escrow, MAX(rowid) AS rowid, CONCAT('bet_match_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'pending_bet_match' AS holding_type, status
             FROM bet_matches
@@ -516,7 +516,7 @@ VIEWS_AFTER_REWRITE = [
         ) WHERE status = 'pending'
          UNION ALL
         SELECT * FROM (
-            SELECT 'XCP' AS asset, (SELECT address FROM address_list WHERE address_id = tx1_address) AS address, backward_quantity AS quantity,
+            SELECT 'XMP' AS asset, (SELECT address FROM address_list WHERE address_id = tx1_address) AS address, backward_quantity AS quantity,
             hex_lower(tx0_hash) || '_' || hex_lower(tx1_hash) AS escrow, MAX(rowid) AS rowid, CONCAT('bet_match_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'pending_bet_match' AS holding_type, status
             FROM bet_matches
@@ -524,7 +524,7 @@ VIEWS_AFTER_REWRITE = [
         ) WHERE status = 'pending'
          UNION ALL
         SELECT * FROM (
-            SELECT 'XCP' AS asset, (SELECT address FROM address_list WHERE address_id = source) AS address, wager AS quantity,
+            SELECT 'XMP' AS asset, (SELECT address FROM address_list WHERE address_id = source) AS address, wager AS quantity,
             hex_lower(tx_hash) AS escrow, MAX(rowid) AS rowid, CONCAT('open_rps_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'open_rps' AS holding_type, status
             FROM rps
@@ -532,7 +532,7 @@ VIEWS_AFTER_REWRITE = [
         ) WHERE status = 'open'
          UNION ALL
         SELECT * FROM (
-            SELECT 'XCP' AS asset, (SELECT address FROM address_list WHERE address_id = tx0_address) AS address, wager AS quantity,
+            SELECT 'XMP' AS asset, (SELECT address FROM address_list WHERE address_id = tx0_address) AS address, wager AS quantity,
             hex_lower(tx0_hash) || '_' || hex_lower(tx1_hash) AS escrow, MAX(rowid) AS rowid, CONCAT('rps_match_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'pending_rps_match' AS holding_type, status
             FROM rps_matches
@@ -540,7 +540,7 @@ VIEWS_AFTER_REWRITE = [
         ) WHERE status IN ('pending', 'pending and resolved', 'resolved and pending')
          UNION ALL
         SELECT * FROM (
-            SELECT 'XCP' AS asset, (SELECT address FROM address_list WHERE address_id = tx1_address) AS address, wager AS quantity,
+            SELECT 'XMP' AS asset, (SELECT address FROM address_list WHERE address_id = tx1_address) AS address, wager AS quantity,
             hex_lower(tx0_hash) || '_' || hex_lower(tx1_hash) AS escrow, MAX(rowid) AS rowid, CONCAT('rps_match_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'pending_rps_match' AS holding_type, status
             FROM rps_matches

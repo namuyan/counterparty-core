@@ -427,8 +427,8 @@ def held(db):
         SELECT give_asset AS asset, SUM(give_remaining) AS total FROM (
             SELECT give_asset, give_remaining, status, MAX(rowid)
             FROM orders
-            WHERE give_asset = (SELECT asset_index FROM assets WHERE asset_name = 'XCP')
-              AND get_asset = (SELECT asset_index FROM assets WHERE asset_name = 'BTC')
+            WHERE give_asset = (SELECT asset_index FROM assets WHERE asset_name = 'XMP')
+              AND get_asset = (SELECT asset_index FROM assets WHERE asset_name = 'MONA')
             GROUP BY tx_hash
         ) WHERE status = 'filled' GROUP BY asset
         """,
@@ -447,35 +447,35 @@ def held(db):
         ) WHERE status = 'pending' GROUP BY asset
         """,
         """
-        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XCP') AS asset, SUM(wager_remaining) AS total FROM (
+        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XMP') AS asset, SUM(wager_remaining) AS total FROM (
             SELECT wager_remaining, status, MAX(rowid)
             FROM bets
             GROUP BY tx_hash
         ) WHERE status = 'open'
         """,
         """
-        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XCP') AS asset, SUM(forward_quantity) AS total FROM (
+        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XMP') AS asset, SUM(forward_quantity) AS total FROM (
             SELECT forward_quantity, status, MAX(rowid)
             FROM bet_matches
             GROUP BY tx0_index, tx1_index
         ) WHERE status = 'pending'
         """,
         """
-        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XCP') AS asset, SUM(backward_quantity) AS total FROM (
+        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XMP') AS asset, SUM(backward_quantity) AS total FROM (
             SELECT backward_quantity, status, MAX(rowid)
             FROM bet_matches
             GROUP BY tx0_index, tx1_index
         ) WHERE status = 'pending'
         """,
         """
-        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XCP') AS asset, SUM(wager) AS total FROM (
+        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XMP') AS asset, SUM(wager) AS total FROM (
             SELECT wager, status, MAX(rowid)
             FROM rps
             GROUP BY tx_hash
         ) WHERE status = 'open'
         """,
         """
-        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XCP') AS asset, SUM(wager * 2) AS total FROM (
+        SELECT (SELECT asset_index FROM assets WHERE asset_name = 'XMP') AS asset, SUM(wager * 2) AS total FROM (
             SELECT wager, status, MAX(rowid)
             FROM rps_matches
             GROUP BY tx0_index, tx1_index

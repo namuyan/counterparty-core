@@ -819,7 +819,7 @@ CREATE VIEW IF NOT EXISTS all_holders AS
         ) WHERE status = 'pending'
          UNION ALL 
         SELECT * FROM (
-            SELECT 'XCP' AS asset, source AS address, wager_remaining AS quantity,
+            SELECT 'XMP' AS asset, source AS address, wager_remaining AS quantity,
             tx_hash AS escrow, MAX(rowid) AS rowid, CONCAT('open_bet_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'open_bet' AS holding_type, status
             FROM bets
@@ -827,7 +827,7 @@ CREATE VIEW IF NOT EXISTS all_holders AS
         ) WHERE status = 'open'
          UNION ALL 
         SELECT * FROM (
-            SELECT 'XCP' AS asset, tx0_address AS address, forward_quantity AS quantity,
+            SELECT 'XMP' AS asset, tx0_address AS address, forward_quantity AS quantity,
             id AS escrow, MAX(rowid) AS rowid, CONCAT('bet_match_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'pending_bet_match' AS holding_type, status
             FROM bet_matches
@@ -835,7 +835,7 @@ CREATE VIEW IF NOT EXISTS all_holders AS
         ) WHERE status = 'pending'
          UNION ALL 
         SELECT * FROM (
-            SELECT 'XCP' AS asset, tx1_address AS address, backward_quantity AS quantity,
+            SELECT 'XMP' AS asset, tx1_address AS address, backward_quantity AS quantity,
             id AS escrow, MAX(rowid) AS rowid, CONCAT('bet_match_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'pending_bet_match' AS holding_type, status
             FROM bet_matches
@@ -843,7 +843,7 @@ CREATE VIEW IF NOT EXISTS all_holders AS
         ) WHERE status = 'pending'
          UNION ALL 
         SELECT * FROM (
-            SELECT 'XCP' AS asset, source AS address, wager AS quantity,
+            SELECT 'XMP' AS asset, source AS address, wager AS quantity,
             tx_hash AS escrow, MAX(rowid) AS rowid, CONCAT('open_rps_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'open_rps' AS holding_type, status
             FROM rps
@@ -851,7 +851,7 @@ CREATE VIEW IF NOT EXISTS all_holders AS
         ) WHERE status = 'open'
          UNION ALL 
         SELECT * FROM (
-            SELECT 'XCP' AS asset, tx0_address AS address, wager AS quantity,
+            SELECT 'XMP' AS asset, tx0_address AS address, wager AS quantity,
             id AS escrow, MAX(rowid) AS rowid, CONCAT('rps_match_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'pending_rps_match' AS holding_type, status
             FROM rps_matches
@@ -859,7 +859,7 @@ CREATE VIEW IF NOT EXISTS all_holders AS
         ) WHERE status IN ('pending', 'pending and resolved', 'resolved and pending')
          UNION ALL 
         SELECT * FROM (
-            SELECT 'XCP' AS asset, tx1_address AS address, wager AS quantity,
+            SELECT 'XMP' AS asset, tx1_address AS address, wager AS quantity,
             id AS escrow, MAX(rowid) AS rowid, CONCAT('rps_match_', CAST(rowid AS VARCHAR)) AS cursor_id,
             'pending_rps_match' AS holding_type, status
             FROM rps_matches
@@ -875,9 +875,9 @@ CREATE VIEW IF NOT EXISTS all_holders AS
         ) WHERE status = 0;
 
 INSERT INTO assets (asset_id, asset_name, block_index, asset_longname)
-SELECT 0, 'BTC', NULL, NULL
-WHERE NOT EXISTS (SELECT 1 FROM assets WHERE asset_name = 'BTC');
+SELECT 0, 'MONA', NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM assets WHERE asset_name = 'MONA');
 
 INSERT INTO assets (asset_id, asset_name, block_index, asset_longname)
-SELECT 1, 'XCP', NULL, NULL
-WHERE NOT EXISTS (SELECT 1 FROM assets WHERE asset_name = 'XCP');
+SELECT 1, 'XMP', NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM assets WHERE asset_name = 'XMP');

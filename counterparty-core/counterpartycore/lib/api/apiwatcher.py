@@ -320,7 +320,7 @@ def update_xcp_supply(state_db, event):
     sql = """
         UPDATE assets_info
         SET supply = supply - :fee_paid
-        WHERE asset = 'XCP'
+        WHERE asset = 'XMP'
     """
     cursor = state_db.cursor()
     cursor.execute(sql, event_bindings)
@@ -408,7 +408,7 @@ def update_assets_info(state_db, event):
         sql = """
             UPDATE assets_info 
             SET supply = supply + :earned
-            WHERE asset = 'XCP'
+            WHERE asset = 'XMP'
             """
         cursor = state_db.cursor()
         cursor.execute(sql, event_bindings)
