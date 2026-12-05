@@ -22,7 +22,7 @@ def mainnet_addresses():
     config.P2SH_ADDRESSVERSION = config.P2SH_ADDRESSVERSION_MAINNET
 
 
-def ledger_rows(db, block_index):
+def ledger_rows(db, block_index):  # noqa: F811
     return [
         (r["category"], r["address"], r["asset"], r["quantity"])
         for r in db.execute(
