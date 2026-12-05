@@ -124,8 +124,13 @@ def parse(db, tx):
     for next_out in outs:
         dispensers = []
         if next_out["destination"] is not None:
+            # Monaparty v9 reads the open dispensers of the address without
+            # ORDER BY over an index on ``source`` only, i.e. in rowid order =
+            # creation order (v9 updates dispensers in place). The credits are
+            # hashed in that order, so keep it: the default ORDER BY tx_index
+            # (the dispenser's creation tx), not upstream's ORDER BY asset.
             dispensers = ledger.markets.get_dispensers(
-                db, address=next_out["destination"], status_in=[0, 11], order_by="asset"
+                db, address=next_out["destination"], status_in=[0, 11]
             )
 
         for dispenser in dispensers:
