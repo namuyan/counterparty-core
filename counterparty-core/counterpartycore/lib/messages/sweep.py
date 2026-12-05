@@ -68,13 +68,13 @@ def validate(db, source, destination, flags, memo, block_index):
 
     cursor = db.cursor()
 
-    result = ledger.balances.get_balance(db, source, "XCP")
+    result = ledger.balances.get_balance(db, source, config.XCP)
 
     total_fee = get_total_fee(db, source, block_index, flags)
 
     if result < total_fee:
         problems.append(
-            f"insufficient XCP balance for sweep. Need {total_fee / config.UNIT} XCP for antispam fee"
+            f"insufficient {config.XCP} balance for sweep. Need {total_fee / config.UNIT} {config.XCP} for antispam fee"
         )
 
     cursor.close()
@@ -301,7 +301,7 @@ def parse(db, tx, message):
                     ledger.events.debit(
                         db,
                         tx["source"],
-                        "XCP",
+                        config.XCP,
                         total_fee,
                         tx["tx_index"],
                         action="sweep fee",
@@ -311,7 +311,7 @@ def parse(db, tx, message):
                 ledger.events.debit(
                     db,
                     tx["source"],
-                    "XCP",
+                    config.XCP,
                     fee_paid,
                     tx["tx_index"],
                     action="sweep fee",

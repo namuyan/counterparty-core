@@ -329,17 +329,17 @@ def get_assets_last_issuance(state_db, asset_list):
         assets_info += cursor.fetchall()
 
     result = {
-        "BTC": {
+        config.BTC: {
             "divisible": True,
             "asset_longname": None,
-            "description": "The Bitcoin cryptocurrency",
+            "description": "The Monacoin cryptocurrency",
             "locked": False,
             "issuer": None,
         },
-        "XCP": {
+        config.XCP: {
             "divisible": True,
             "asset_longname": None,
-            "description": "The Counterparty protocol native currency",
+            "description": "The Monaparty protocol native currency",
             "locked": True,
             "issuer": None,
         },
