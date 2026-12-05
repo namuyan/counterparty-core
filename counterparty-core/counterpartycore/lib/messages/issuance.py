@@ -16,11 +16,14 @@ from counterpartycore.lib.utils import assetnames, helpers
 logger = logging.getLogger(config.LOGGER_NAME)
 D = decimal.Decimal
 
+# Monaparty: the byte upstream reads as ``divisible`` (bool) is a flags byte
+# (XMPIP-0003). See ``unpack_flags``.
+# FORMAT_1 stays a bool, as in Monaparty v9: only "divisible" survives.
 FORMAT_1 = ">QQ?"
 LENGTH_1 = 8 + 8 + 1
-FORMAT_2 = ">QQ??If"
+FORMAT_2 = ">QQB?If"
 LENGTH_2 = 8 + 8 + 1 + 1 + 4 + 4
-SUBASSET_FORMAT = ">QQ?B"
+SUBASSET_FORMAT = ">QQBB"
 SUBASSET_FORMAT_LENGTH = 8 + 8 + 1 + 1
 ID = 20
 SUBASSET_ID = 21
@@ -32,6 +35,120 @@ LR_SUBASSET_ID = 23
 
 DESCRIPTION_MARK_BYTE = b"\xc0"
 DESCRIPTION_NULL_ACTION = "NULL"
+
+# Monaparty flags byte (bits 5-7 are ignored, as in Monaparty v9).
+FLAG_DIVISIBLE = 0x01
+FLAG_NOT_LISTED = 0x02
+FLAG_NOT_REASSIGNABLE = 0x04
+FLAG_NOT_VENDABLE = 0x08
+FLAG_NOT_FUNGIBLE = 0x10
+
+
+def unpack_flags(flags):
+    """Return (divisible, listed, reassignable, vendable, fungible)."""
+    flags = int(flags)
+    return (
+        (flags & FLAG_DIVISIBLE) != 0,
+        (flags & FLAG_NOT_LISTED) == 0,
+        (flags & FLAG_NOT_REASSIGNABLE) == 0,
+        (flags & FLAG_NOT_VENDABLE) == 0,
+        (flags & FLAG_NOT_FUNGIBLE) == 0,
+    )
+
+
+def pack_flags(divisible=True, listed=True, reassignable=True, vendable=True, fungible=True):
+    return (
+        (FLAG_DIVISIBLE if divisible else 0)
+        | (0 if listed in (None, True) else FLAG_NOT_LISTED)
+        | (0 if reassignable in (None, True) else FLAG_NOT_REASSIGNABLE)
+        | (0 if vendable in (None, True) else FLAG_NOT_VENDABLE)
+        | (0 if fungible in (None, True) else FLAG_NOT_FUNGIBLE)
+    )
+
+
+def _decode_description(data, block_index):
+    """Monaparty v9: undecodable descriptions become '' before
+    ``utf-8_codec_fixes`` and are decoded with replacement characters after."""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        if protocol.enabled("utf-8_codec_fixes", block_index=block_index):
+            return data.decode("utf-8", "replace")
+        return ""
+
+
+def _validate_assetgroup(db, asset_group, source):
+    """XMPIP-0020: only the owner of a group can issue into it."""
+    cursor = db.cursor()
+    rows = cursor.execute(
+        """SELECT owner FROM assetgroups
+           WHERE (status = ? AND asset_group = ?)
+           ORDER BY tx_index ASC""",
+        ("valid", asset_group),
+    ).fetchall()
+    cursor.close()
+    if rows and rows[-1]["owner"] != source:
+        return ["asset group owned by another address"]
+    return []
+
+
+def _create_assetgroup(db, tx, asset_group, owner, status):
+    # Raw insert (no journal event), as in Monaparty v9 ``assetgroup.create``.
+    cursor = db.cursor()
+    cursor.execute(
+        """INSERT INTO assetgroups
+           (tx_index, tx_hash, msg_index, block_index, asset_group, owner, status)
+           VALUES (?, ?, 0, ?, ?, ?, ?)""",
+        (tx["tx_index"], tx["tx_hash"], tx["block_index"], asset_group, owner, status),
+    )
+    cursor.close()
+
+
+def _has_open_dispenser(db, asset):
+    from counterpartycore.lib.messages import dispenser  # noqa: PLC0415
+
+    return len(ledger.markets.get_dispensers(db, asset=asset, status=dispenser.STATUS_OPEN)) > 0
+
+
+def non_reassignable_problem(db, source, destination, asset):
+    """Monaparty v9 send check (XMPIP-0004) shared by send1, enhanced send and
+    mpma. Returns None, "not found" or "non-reassignable"."""
+    if not protocol.enabled("non_reassignable_assets"):
+        return None
+    if asset in (config.BTC, config.XCP):
+        return None
+    issuances = ledger.issuances.get_issuances(db, asset=asset, status="valid", last=True)
+    if not issuances:
+        return "not found"
+    last_issuance = issuances[0]
+    if (
+        not last_issuance["reassignable"]
+        and last_issuance["issuer"] != source
+        and last_issuance["issuer"] != destination
+    ):
+        return "non-reassignable"
+    return None
+
+
+def is_vendable(db, asset, block_index=None):
+    """Monaparty v9 ``issuance.is_vendable`` (XMPIP-0006)."""
+    if asset == config.XCP:
+        return True
+    asset = ledger.issuances.resolve_subasset_longname(db, asset)
+    issuances = ledger.issuances.get_issuances(
+        db, asset=asset, status="valid", last=True, current_block_index=block_index
+    )
+    if len(issuances) == 0:
+        return False
+    last_issuance = issuances[0]
+    if not protocol.enabled("dispensers", block_index=block_index):
+        return False
+    if not protocol.enabled("enable_vendable_fix", block_index=block_index) and (
+        last_issuance["reassignable"] == False  # noqa: E712  (NULL is not False)
+        or last_issuance["listed"] == False  # noqa: E712
+    ):
+        return False
+    return last_issuance["vendable"]
 
 
 def validate(
@@ -50,6 +167,11 @@ def validate(
     subasset_longname,
     block_index,
     mime_type="",
+    destination=None,
+    listed=True,
+    reassignable=True,
+    vendable=True,
+    fungible=True,
 ):
     problems = []
     fee = 0
@@ -69,6 +191,14 @@ def validate(
         lock = False
     if reset is None:
         reset = False
+    if listed is None:
+        listed = True
+    if reassignable is None:
+        reassignable = True
+    if vendable is None:
+        vendable = True
+    if fungible is None:
+        fungible = True
 
     if isinstance(call_price, int):
         call_price = float(call_price)
@@ -83,6 +213,16 @@ def validate(
     if call_price and not isinstance(call_price, float):
         problems.append("call_price must be a float")
         return call_date, call_price, problems, fee, description, divisible, None, None
+
+    # Monaparty: non-fungible assets (XMPIP-0020).
+    if protocol.enabled("non_fungible_assets", block_index=block_index):
+        if not fungible:
+            if divisible:
+                problems.append("Cannot create the asset with non-fungible and divisible")
+            elif quantity != 1:
+                problems.append("non-fungible asset can issue only 1 asset")
+    elif not fungible:
+        problems.append("non-fungible assets not enabled")
 
     if quantity < 0:
         problems.append("negative quantity")
@@ -130,6 +270,18 @@ def validate(
             (not protocol.enabled("cip03", block_index)) or (not reset)
         ):
             problems.append("cannot change divisibility")
+        # Monaparty: the asset flags cannot be changed by a reissuance.
+        if bool(last_issuance["listed"]) != bool(listed):
+            problems.append("cannot change listing flag")
+        if bool(last_issuance["reassignable"]) != bool(reassignable):
+            problems.append("cannot change reassignable flag")
+        if bool(last_issuance["vendable"]) != bool(vendable):
+            if last_issuance["vendable"] == False or protocol.enabled(  # noqa: E712
+                "enable_vendable_fix", block_index=block_index
+            ):
+                problems.append("Cannot change vendable flag")
+            elif _has_open_dispenser(db, asset):
+                problems.append("Cannot change vendable flag because the asset is dispending")
         if not protocol.enabled("issuance_callable_lock_fix", block_index):
             if (
                 not protocol.enabled("issuance_callability_parameters_removal", block_index)
@@ -159,10 +311,11 @@ def validate(
                 problems.append("Cannot reset issuance with locked description")
     else:
         reissuance = False
-        if description.lower() == "lock":
+        if description.lower() == "lock" and fungible:
             problems.append("cannot lock a non‐existent asset")
-        # if destination:
-        #    problems.append('cannot transfer a non‐existent asset')
+        # Monaparty v9 keeps this check (commented out upstream).
+        if destination:
+            problems.append("cannot transfer a non‐existent asset")
         if reset:
             problems.append("cannot reset a non existent asset")
         if protocol.enabled(
@@ -170,27 +323,37 @@ def validate(
         ) and ledger.issuances.get_active_fairminter_by_lp_asset(db, asset):
             problems.append(f"{asset} is earmarked by an active fairminter")
 
-    # validate parent ownership for subasset
-    if subasset_longname is not None and not reissuance:
-        parent_issuances = ledger.issuances.get_issuances(
-            db, asset=subasset_parent, status="valid", first=True, current_block_index=block_index
-        )
-        if parent_issuances:
-            last_parent_issuance = parent_issuances[-1]
-            if last_parent_issuance["issuer"] != source:
-                problems.append("parent asset owned by another address")
+    # validate parent ownership for subasset and asset group (Monaparty v9:
+    # also for reissuances that carry a subasset name)
+    if subasset_longname is not None:
+        if fungible:
+            parent_issuances = ledger.issuances.get_issuances(
+                db,
+                asset=subasset_parent,
+                status="valid",
+                first=True,
+                current_block_index=block_index,
+            )
+            if parent_issuances:
+                last_parent_issuance = parent_issuances[-1]
+                if last_parent_issuance["issuer"] != source:
+                    problems.append("parent asset owned by another address")
+            else:
+                problems.append("parent asset not found")
         else:
-            problems.append("parent asset not found")
+            problems += _validate_assetgroup(db, subasset_longname, source)
 
-    # validate subasset issuance is not a duplicate
     if subasset_longname is not None and not reissuance:
-        assets = ledger.issuances.get_assets_by_longname(db, subasset_longname)
-        if len(assets) > 0:
-            problems.append("subasset already exists")
+        # validate subasset issuance is not a duplicate (not needed for
+        # non-fungible assets, whose name is a group name)
+        if fungible:
+            assets = ledger.issuances.get_assets_by_longname(db, subasset_longname)
+            if len(assets) > 0:
+                problems.append("subasset already exists")
 
         # validate that the actual asset is numeric
         if asset[0] != "A":
-            problems.append("a subasset must be a numeric asset")
+            problems.append("parent asset must be a numeric asset")
 
     # Check for existence of fee funds.
     if quantity or protocol.enabled("pay_only_first_issuance", block_index=block_index):
@@ -202,18 +365,20 @@ def validate(
             balance = ledger.balances.get_balance(db, source, config.XCP)
             cursor.close()
             if protocol.enabled("numeric_asset_names", block_index=block_index):
-                if subasset_longname is not None and protocol.enabled(
-                    "subassets", block_index=block_index
-                ):
-                    if protocol.enabled("free_subassets", block_index):
-                        fee = 0
-                    else:
+                # Monaparty v9 fees (non-fungible assets, XMPIP-0009 revision).
+                if subasset_longname is not None:
+                    if protocol.enabled("subassets", block_index=block_index) and fungible:
                         # subasset issuance is 0.25
                         fee = int(0.25 * config.UNIT)
+                    else:
+                        # non-fungible (or invalid anyway when not enabled)
+                        fee = int(0.0025 * config.UNIT)
                 elif len(asset) >= 13:
                     fee = 0
                 else:
                     fee = int(0.5 * config.UNIT)
+                if protocol.enabled("fee_revision_2021_1q", block_index=block_index):
+                    fee *= 100
             elif protocol.enabled("issuance_fee_update_3", block_index=block_index):
                 fee = int(0.5 * config.UNIT)
             elif protocol.enabled("issuance_fee_update_2", block_index=block_index):
@@ -226,6 +391,15 @@ def validate(
     if not protocol.enabled("no_zero_expiration"):  # Protocol change.
         if len(description) > 42:
             problems.append("description too long")
+
+    # Monaparty: flags before their activation (the doubled "invalid: " in the
+    # status is what Monaparty v9 stores).
+    if not listed and not protocol.enabled("delisted_assets", block_index=block_index):
+        problems.append("invalid: delisted assets not supported yet.")
+    if not reassignable and not protocol.enabled(
+        "non_reassignable_assets", block_index=block_index
+    ):
+        problems.append("invalid: non-reassignable assets not supported yet.")
 
     # For SQLite3
     call_date = min(call_date, config.MAX_INT)
@@ -251,8 +425,9 @@ def validate(
             if balances[0]["address"] != last_issuance["issuer"]:
                 problems.append("Cannot reset an asset held by a different address than the owner")
 
-    # if destination and quantity:
-    #    problems.append('cannot issue and transfer simultaneously')
+    # Monaparty v9 keeps this check (commented out upstream).
+    if destination and quantity:
+        problems.append("cannot issue and transfer simultaneously")
 
     # For SQLite3
     if protocol.enabled("integer_overflow_fix", block_index=block_index) and (
@@ -636,6 +811,7 @@ def unpack(db, message, message_type_id, block_index, return_dict=False):
         callable_ = None
         call_date = None
         mime_type = "text/plain"
+        listed = reassignable = vendable = fungible = True
 
         unpacked = False
 
@@ -732,17 +908,7 @@ def unpack(db, message, message_type_id, block_index, return_dict=False):
                     messages_format, message[subasset_format_length:]
                 )
 
-                try:
-                    description = description.decode("utf-8")
-                except UnicodeDecodeError:
-                    description_data = description
-                    description = ""
-                    if description_data[0:1] == DESCRIPTION_MARK_BYTE:
-                        try:
-                            if description_data[1:].decode("utf-8") == DESCRIPTION_NULL_ACTION:
-                                description = None
-                        except UnicodeDecodeError:
-                            description = ""
+                description = _decode_description(description, block_index)
                 subasset_longname = assetnames.expand_subasset_longname(
                     compacted_subasset_longname, block_index=block_index
                 )
@@ -795,17 +961,7 @@ def unpack(db, message, message_type_id, block_index, return_dict=False):
                     ) = struct.unpack(curr_format, message)
 
                 call_price = round(call_price, 6)
-                try:
-                    description = description.decode("utf-8")
-                except UnicodeDecodeError:
-                    description_data = description
-                    description = ""
-                    if description_data[0:1] == DESCRIPTION_MARK_BYTE:
-                        try:
-                            if description_data[1:].decode("utf-8") == DESCRIPTION_NULL_ACTION:
-                                description = None
-                        except UnicodeDecodeError:
-                            description = ""
+                description = _decode_description(description, block_index)
             else:
                 if len(message) != LENGTH_1:
                     raise exceptions.UnpackError
@@ -818,6 +974,8 @@ def unpack(db, message, message_type_id, block_index, return_dict=False):
                     0.0,
                     "",
                 )
+            # Monaparty: ``divisible`` holds the raw flags byte here.
+            divisible, listed, reassignable, vendable, fungible = unpack_flags(divisible)
         try:
             asset = ledger.issuances.generate_asset_name(asset_id)
 
@@ -867,6 +1025,7 @@ def unpack(db, message, message_type_id, block_index, return_dict=False):
             None,
             None,
         )
+        listed = reassignable = vendable = fungible = None
         status = "invalid: could not unpack"
     except (
         exceptions.AssetNameError,
@@ -905,6 +1064,7 @@ def unpack(db, message, message_type_id, block_index, return_dict=False):
             None,
             None,
         )
+        listed = reassignable = vendable = fungible = None
         status = "invalid: could not unpack"
 
     if return_dict:
@@ -921,6 +1081,10 @@ def unpack(db, message, message_type_id, block_index, return_dict=False):
             "call_price": call_price,
             "description": description,
             "mime_type": mime_type,
+            "listed": listed,
+            "reassignable": reassignable,
+            "vendable": vendable,
+            "fungible": fungible,
             "status": status,
         }
     return (
@@ -937,6 +1101,7 @@ def unpack(db, message, message_type_id, block_index, return_dict=False):
         description,
         mime_type,
         status,
+        (listed, reassignable, vendable, fungible),
     )
 
 
@@ -965,20 +1130,30 @@ def parse(db, tx, message, message_type_id):
         description,
         mime_type,
         status,
+        (listed, reassignable, vendable, fungible),
     ) = unpack(db, message, message_type_id, tx["block_index"])
     # parse and validate the subasset from the message
     subasset_parent = None
     reissued_asset_longname = None
     if status == "valid" and subasset_longname is not None:  # Protocol change.
-        try:
-            # ensure the subasset_longname is valid
-            assetnames.validate_subasset_longname(subasset_longname)
-            subasset_parent, subasset_longname = assetnames.parse_subasset_from_asset_name(
-                subasset_longname, protocol.enabled("allow_subassets_on_numerics")
-            )
-        except exceptions.AssetNameError:
-            asset = None
-            status = "invalid: bad subasset name"
+        if fungible:
+            try:
+                # ensure the subasset_longname is valid
+                assetnames.validate_subasset_longname(subasset_longname)
+                subasset_parent, subasset_longname = assetnames.parse_subasset_from_asset_name(
+                    subasset_longname, protocol.enabled("allow_subassets_on_numerics")
+                )
+            except exceptions.AssetNameError:
+                asset = None
+                status = "invalid: bad subasset name"
+        else:
+            # Monaparty non-fungible asset: the whole name is the asset group.
+            subasset_parent = asset
+            try:
+                assetnames.validate_subasset_longname(subasset_longname, subasset_longname)
+            except exceptions.AssetNameError:
+                asset = None
+                status = "invalid: bad assetgroup name"
 
     reissuance = None
     fee = 0
@@ -1011,6 +1186,11 @@ def parse(db, tx, message, message_type_id):
                 subasset_longname,
                 block_index=tx["block_index"],
                 mime_type=mime_type,
+                destination=tx["destination"],
+                listed=listed,
+                reassignable=reassignable,
+                vendable=vendable,
+                fungible=fungible,
             )
 
             if problems:
@@ -1115,6 +1295,7 @@ def parse(db, tx, message, message_type_id):
         if tx["destination"]:
             issuer = tx["destination"]
             transfer = True
+            quantity = 0  # Monaparty v9
             asset_events.append("transfer")
         else:
             issuer = tx["source"]
@@ -1157,10 +1338,13 @@ def parse(db, tx, message, message_type_id):
                 "asset_id": str(asset_id),
                 "asset_name": str(asset),
                 "block_index": tx["block_index"],
-                "asset_longname": subasset_longname,
+                "asset_longname": subasset_longname if fungible else None,
+                "asset_group": None if fungible else subasset_longname,
             }
             ledger.events.insert_record(db, "assets", bindings, "ASSET_CREATION")
             asset_events.append("creation")
+            if not fungible:
+                lock = True  # Monaparty: a non-fungible asset is locked at birth
 
         if status == "valid" and reissuance:
             # when reissuing, add the asset_longname to the issuances table for API lookups
@@ -1210,6 +1394,10 @@ def parse(db, tx, message, message_type_id):
             "status": status,
             "asset_longname": asset_longname,
             "asset_events": " ".join(asset_events),
+            "listed": listed,
+            "reassignable": reassignable,
+            "vendable": vendable,
+            "fungible": fungible,
             "msg_index": ledger.other.get_issuance_msg_index(db, tx["tx_hash"]),
         }
         # ensure last issuance is locked when fair minting is active
@@ -1234,13 +1422,23 @@ def parse(db, tx, message, message_type_id):
             # DB-only + idempotent (INSERT OR IGNORE): emits no journal/event, so
             # the consensus message stream is unchanged; longname stays NULL so
             # get_assets_by_longname keeps matching legacy.
-            if asset is not None and asset_id is not None:
+            # Monaparty: as in v9, only valid creations go to ``assets``. A
+            # pre-created row would keep ``asset_longname`` / ``asset_group``
+            # NULL when the asset is created later (``assets`` is append-only)
+            # and would make ``get_asset_name`` resolve ids v9 does not know.
+            # (The upstream reason, the sweep antispam fee, is frozen.)
+            if asset is not None and asset_id is not None and status == "valid":
                 ledger.events.ensure_asset(db, asset_id, asset, tx["block_index"], None)
             ledger.events.insert_record(db, "issuances", bindings, "ASSET_ISSUANCE")
 
         logger.info(
             "Issuance of %(quantity)s %(asset)s by %(source)s [%(tx_hash)s] (%(status)s)", bindings
         )
+
+        # Monaparty v9: an asset group row for every non-fungible issuance
+        # (also invalid ones; ``fungible`` is None when unpacking failed).
+        if not fungible:
+            _create_assetgroup(db, tx, asset_longname, issuer, status)
 
         # Credit.
         if status == "valid" and quantity:

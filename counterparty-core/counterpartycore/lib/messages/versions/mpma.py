@@ -6,6 +6,7 @@ from itertools import groupby
 from bitstring import ReadError
 
 from counterpartycore.lib import config, exceptions, ledger
+from counterpartycore.lib.messages import issuance
 from counterpartycore.lib.parser import messagetype, protocol
 from counterpartycore.lib.utils import address, helpers
 from counterpartycore.lib.utils.mpmaencoding import (
@@ -42,7 +43,7 @@ def unpack(message, block_index=None):
     return unpacked
 
 
-def validate(db, asset_dest_quant_list):
+def validate(db, asset_dest_quant_list, source=None):
     problems = []
 
     if len(asset_dest_quant_list) == 0:
@@ -101,13 +102,20 @@ def validate(db, asset_dest_quant_list):
                 ):
                     problems.append(f"destination {destination} requires memo")
 
+        # Monaparty: non-reassignable assets (XMPIP-0004)
+        reassignable_problem = issuance.non_reassignable_problem(db, source, destination, asset)
+        if reassignable_problem == "not found":
+            problems.append("issuance not found (system error?)")
+        elif reassignable_problem:
+            problems.append(f"{asset} is a non-reassignable asset")
+
     cursor.close()
 
     return problems
 
 
-def validate_compose(db, asset_dest_quant_list):
-    problems = validate(db, asset_dest_quant_list)
+def validate_compose(db, asset_dest_quant_list, source=None):
+    problems = validate(db, asset_dest_quant_list, source=source)
     seen = set()
     duplicate_problem = "cannot specify more than once a destination per asset"
     for send in asset_dest_quant_list:
@@ -177,7 +185,7 @@ def compose(
 
     cursor.close()
 
-    problems = validate_compose(db, asset_dest_quant_list)
+    problems = validate_compose(db, asset_dest_quant_list, source=source)
     if problems and not skip_validation:
         raise exceptions.ComposeError(problems)
 
@@ -247,7 +255,7 @@ def parse(db, tx, message):
                 all_debits.append({"asset": asset_id, "quantity": total_sent})
 
     if status == "valid":
-        problems = validate(db, plain_sends)
+        problems = validate(db, plain_sends, source=tx["source"])
 
         if problems:
             status = "invalid:" + "; ".join(problems)

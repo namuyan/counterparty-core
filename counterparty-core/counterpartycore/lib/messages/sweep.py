@@ -384,6 +384,11 @@ def parse(db, tx, message):
                             "asset_longname": last_issuance["asset_longname"],
                             "reset": False,
                             "asset_events": "transfer",
+                            # Monaparty: the asset flags carry over
+                            "listed": last_issuance["listed"],
+                            "reassignable": last_issuance["reassignable"],
+                            "vendable": last_issuance["vendable"],
+                            "fungible": last_issuance["fungible"],
                         }
                         ledger.events.insert_record(db, "issuances", bindings, "ASSET_TRANSFER")
                         sweep_pos += 1

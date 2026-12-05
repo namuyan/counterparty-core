@@ -75,6 +75,7 @@ TABLES = ["balances", "credits", "debits", "messages"] + [
     "cancels",
     "dividends",
     "issuances",
+    "assetgroups",
     "sends",
     "rps_match_expirations",
     "rps_expirations",

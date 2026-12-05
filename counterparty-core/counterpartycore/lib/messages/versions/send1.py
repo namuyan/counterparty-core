@@ -4,7 +4,7 @@ import logging
 import struct
 
 from counterpartycore.lib import config, exceptions, ledger
-from counterpartycore.lib.messages import dispense
+from counterpartycore.lib.messages import dispense, issuance
 from counterpartycore.lib.parser import messagetype, protocol
 from counterpartycore.lib.utils import helpers
 
@@ -31,7 +31,7 @@ def unpack(db, message):
     return unpacked
 
 
-def validate(db, destination, asset, quantity):
+def validate(db, destination, asset, quantity, source=None):
     problems = []
 
     if asset == config.BTC:
@@ -64,6 +64,13 @@ def validate(db, destination, asset, quantity):
             ):
                 problems.append("destination requires memo")
         cursor.close()
+
+    # Monaparty: non-reassignable assets (XMPIP-0004)
+    reassignable_problem = issuance.non_reassignable_problem(db, source, destination, asset)
+    if reassignable_problem == "not found":
+        problems.append("issuance not found (system error?)")
+    elif reassignable_problem:
+        problems.append("non-reassignable asset")
 
     return problems
 
@@ -115,7 +122,7 @@ def compose(
     if balance < quantity and not skip_validation:
         raise exceptions.ComposeError("insufficient funds")
 
-    problems = validate(db, destination, asset, quantity)
+    problems = validate(db, destination, asset, quantity, source=source)
     if problems and not skip_validation:
         raise exceptions.ComposeError(problems)
 
@@ -158,7 +165,7 @@ def parse(db, tx, message):
         quantity = min(quantity, config.MAX_INT)
 
     if status == "valid":
-        problems = validate(db, tx["destination"], asset, quantity)
+        problems = validate(db, tx["destination"], asset, quantity, source=tx["source"])
         if problems:
             status = "invalid: " + "; ".join(problems)
 

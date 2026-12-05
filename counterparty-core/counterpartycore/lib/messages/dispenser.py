@@ -24,6 +24,7 @@ from counterpartycore.lib.ledger import (
     other,
 )
 from counterpartycore.lib.ledger.currentstate import CurrentState
+from counterpartycore.lib.messages import issuance
 from counterpartycore.lib.parser import messagetype, protocol
 from counterpartycore.lib.utils import address, helpers
 from counterpartycore.lib.utils.address import pack_legacy as address_pack
@@ -89,6 +90,9 @@ def validate(
         return None, problems
 
     if status in [STATUS_OPEN, STATUS_OPEN_EMPTY_ADDRESS]:
+        # Monaparty: non-vendable assets (XMPIP-0006)
+        if not issuance.is_vendable(db, asset):
+            problems.append(f'asset "{asset}" is not vendable')
         if give_quantity <= 0:
             problems.append("give_quantity must be positive")
         if mainchainrate <= 0:

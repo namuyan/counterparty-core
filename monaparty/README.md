@@ -33,10 +33,12 @@
 - チェックポイント、`mainnet_burns.csv`（Monaparty の 1,782 件）、`rps_events.json`（空）
 - 外部への接続を止めた: telemetry、リモートの版の確認、bootstrap、Electrs の既定 URL
 - `assets` の初期行（asset_id 0 / 1）を MONA / XMP に（`lib/ledger/migrations/0001.initial_migration.sql`）。SQL に直書きの `'BTC'`／`'XCP'`（supplies、API のビュー、compact_hash_schema）も同様
+- 資産フラグ（XMPIP-0003〜0006・0020）: 発行の形式を `>QQB?If`／`>QQBB` にして flags を展開（形式 1 の `>QQ?` は v9 と同じく bool）。有効化前の非 listed・非 reassignable・NFT は無効、再発行でフラグは変えられない、NFT と assetgroups、手数料（NFT、`fee_revision_2021_1q` の 100 倍）、存在しない資産の譲渡・発行と譲渡の同時指定は無効（v9 と同じ）。注文（delisted・non-reassignable）、send1・enhanced send・mpma（non-reassignable）、dispenser（`is_vendable`）、sweep（フラグの引き継ぎ）。DB は `0012.monaparty_asset_flags.sql`（issuances の 4 列、assets.asset_group、assetgroups）。`assets` には有効な発行だけを入れる（v9 と同じ）。テストは `monaparty/tests/`
 
 ## まだのもの（主なもの）
 
-- 発行の形式と資産フラグ（`>QQB?If`／`>QQBB` の flags バイト、delisted / non-reassignable / non-vendable / NFT と assetgroups）、`is_vendable`
+- compose でフラグを指定できるようにする（今は常に既定値）。API（State DB の集計）にフラグと assetgroup を出す
+- dispenser の v9 との差の見直し（v11 は状態 1 を受け付けるなど）
 - Python 側の資産名の直書き（`"BTC"`／`"XCP"`）を `config.BTC`／`config.XCP` に
 - 発行手数料の改定（`fee_revision_2021_1q`）と Monaparty だけの検証
 - 凍結した upstream の項目のうち、無効の側の挙動が v9 と同じかの確認（v11 での再生で照合）

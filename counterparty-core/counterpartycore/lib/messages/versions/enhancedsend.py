@@ -6,6 +6,7 @@ import struct
 import cbor2
 
 from counterpartycore.lib import config, exceptions, ledger
+from counterpartycore.lib.messages import issuance
 from counterpartycore.lib.messages.versions import send1
 from counterpartycore.lib.parser import messagetype, protocol
 from counterpartycore.lib.utils import address, helpers
@@ -82,7 +83,7 @@ def unpack(message, block_index=None):
     return unpacked
 
 
-def validate(db, destination, asset, quantity, memo_bytes):
+def validate(db, destination, asset, quantity, memo_bytes, source=None):
     problems = []
 
     if asset == config.BTC:
@@ -128,6 +129,13 @@ def validate(db, destination, asset, quantity, memo_bytes):
                         problems.append("destination requires memo")
         finally:
             cursor.close()
+
+    # Monaparty: non-reassignable assets (XMPIP-0004)
+    reassignable_problem = issuance.non_reassignable_problem(db, source, destination, asset)
+    if reassignable_problem == "not found":
+        problems.append("issuance not found (system error?)")
+    elif reassignable_problem:
+        problems.append("non-reassignable asset")
 
     return problems
 
@@ -178,7 +186,7 @@ def compose(
         memo_bytes = memo.encode("utf-8")
         memo_bytes = struct.pack(f">{len(memo_bytes)}s", memo_bytes)
 
-    problems = validate(db, destination, asset, quantity, memo_bytes)
+    problems = validate(db, destination, asset, quantity, memo_bytes, source=source)
     if problems and not skip_validation:
         raise exceptions.ComposeError(problems)
 
@@ -247,7 +255,7 @@ def parse(db, tx, message):
             quantity = None
 
     if status == "valid":
-        problems = validate(db, destination, asset, quantity, memo_bytes)
+        problems = validate(db, destination, asset, quantity, memo_bytes, source=tx["source"])
         if problems:
             status = "invalid: " + "; ".join(problems)
 

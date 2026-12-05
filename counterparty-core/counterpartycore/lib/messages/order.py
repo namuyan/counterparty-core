@@ -234,6 +234,7 @@ def validate(
     expiration,
     fee_required,
     block_index,
+    source=None,
 ):
     problems = []
     cursor = db.cursor()
@@ -282,14 +283,34 @@ def validate(
 
     if not give_quantity or not get_quantity:
         problems.append("zero give or zero get")
-    if give_asset not in (config.BTC, config.XCP) and not ledger.issuances.get_issuances(
-        db, status="valid", asset=give_asset, current_block_index=block_index
-    ):
-        problems.append(f"no such asset to give ({give_asset})")
-    if get_asset not in (config.BTC, config.XCP) and not ledger.issuances.get_issuances(
-        db, status="valid", asset=get_asset, current_block_index=block_index
-    ):
-        problems.append(f"no such asset to get ({get_asset})")
+    # Monaparty v9: delisted (XMPIP-0005) and non-reassignable (XMPIP-0004)
+    # checks on the last valid issuance. The get side is not checked for
+    # reassignability: the issuer of a non-reassignable asset can be a maker.
+    if give_asset not in (config.BTC, config.XCP):
+        give_issuances = ledger.issuances.get_issuances(
+            db, status="valid", asset=give_asset, last=True, current_block_index=block_index
+        )
+        if not give_issuances:
+            problems.append(f"no such asset to give ({give_asset})")
+        elif (
+            protocol.enabled("delisted_assets", block_index=block_index)
+            and give_issuances[0]["listed"] == 0
+        ):
+            problems.append(f"Delisted asset ({give_asset})")
+        elif protocol.enabled("non_reassignable_assets", block_index=block_index):
+            if give_issuances[0]["reassignable"] == 0 and give_issuances[0]["issuer"] != source:
+                problems.append(f"non reassignable asset to give ({give_asset})")
+    if get_asset not in (config.BTC, config.XCP):
+        get_issuances = ledger.issuances.get_issuances(
+            db, status="valid", asset=get_asset, last=True, current_block_index=block_index
+        )
+        if not get_issuances:
+            problems.append(f"no such asset to get ({get_asset})")
+        elif (
+            protocol.enabled("delisted_assets", block_index=block_index)
+            and get_issuances[0]["listed"] == 0
+        ):
+            problems.append(f"Delisted asset ({get_asset})")
     if protocol.enabled("indefinite_orders", block_index=block_index):
         if expiration > MAX_EXPIRATION_U16:
             problems.append("expiration overflow")
@@ -332,6 +353,7 @@ def compose(
         expiration,
         fee_required,
         CurrentState().current_block_index(),
+        source=source,
     )
     if problems and not skip_validation:
         raise exceptions.ComposeError(problems)
@@ -414,6 +436,7 @@ def parse(db, tx, message):
             expiration,
             fee_required,
             tx["block_index"],
+            source=tx["source"],
         )
         if problems:
             status = "invalid: " + "; ".join(problems)

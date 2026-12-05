@@ -615,22 +615,22 @@
         "minimum_version_major": 0,
         "mainnet": {
             "0": {
-                "value": ">QQ??If"
+                "value": ">QQB?If"
             }
         },
         "testnet3": {
             "0": {
-                "value": ">QQ??If"
+                "value": ">QQB?If"
             }
         },
         "testnet4": {
             "0": {
-                "value": ">QQ??If"
+                "value": ">QQB?If"
             }
         },
         "signet": {
             "0": {
-                "value": ">QQ??If"
+                "value": ">QQB?If"
             }
         }
     },
@@ -661,22 +661,22 @@
         "minimum_version_major": 0,
         "mainnet": {
             "0": {
-                "value": ">QQ?B"
+                "value": ">QQBB"
             }
         },
         "testnet3": {
             "0": {
-                "value": ">QQ?B"
+                "value": ">QQBB"
             }
         },
         "testnet4": {
             "0": {
-                "value": ">QQ?B"
+                "value": ">QQBB"
             }
         },
         "signet": {
             "0": {
-                "value": ">QQ?B"
+                "value": ">QQBB"
             }
         }
     },

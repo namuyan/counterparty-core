@@ -4,7 +4,12 @@
   "legacy_threshold": 333500,
   "legacy_note": "upstream の高さが legacy_threshold 未満で explicit に無い項目は、v9 でコードに直書きされていた古い挙動。Monaparty の開始（mainnet 1,158,585 / testnet 79,400）より前に有効なので 0 にする",
   "frozen_note": "explicit に無く legacy_threshold 以上の項目は upstream 由来の新機能。第 1 段階では sentinel（凍結）。値の項目は mainnet の最も古い値を全高さで使う",
-  "value_overrides": {},
+  "value_overrides": {
+    "issuance_asset_serialization_format": ">QQB?If",
+    "issuance_asset_serialization_length": 26,
+    "issuance_subasset_serialization_format": ">QQBB",
+    "issuance_subasset_serialization_length": 18
+  },
   "explicit": {
     "hotfix_integer_overflow": {
       "mainnet": 0,
