@@ -27,7 +27,7 @@
 ## 変えたもの
 
 - 有効化高（上記）と、値の項目（`dispenser_close_delay`・`sweep_antispam_fee` などは最も古い値＝0）
-- チェーンパラメータ（`lib/config.py`）: MONA / XMP、版数 0x32 / 0x37（testnet 0x6f / 0x75）、WIF、magic、`BLOCK_FIRST`（1,158,585 / 79,400）、burn の期間、unspendable、Monacoin Core の RPC ポート、dust（54,600 / 78,000）
+- チェーンパラメータ（`lib/config.py`）: MONA / XMP、版数 0x32 / 0x37（testnet 0x6f / 0x75）、WIF、magic、`BLOCK_FIRST`（1,158,585 / 79,400）、burn の期間、unspendable、`MAX_EXPIRATION`（4 × 20,160 = 80,640）、Monacoin Core の RPC ポート、dust（54,600 / 78,000）
 - アドレスの符号化: Rust（`counterparty-rs/src/monacoin.rs`）と Python（`lib/utils/monacoin.py`。python-bitcoinlib と bitcoin-utils の値を差し替える）。HRP は mona / tmona / rmona
 - ZMQ: Monacoin Core v0.20.4 に `pubsequence` が無いので、無ければ mempool を追わずに起動する（`lib/parser/follow.py`）
 - チェックポイント、`mainnet_burns.csv`（Monaparty の 1,782 件）、`rps_events.json`（空）

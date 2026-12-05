@@ -39,7 +39,7 @@ TXTYPE_FORMAT = ">I"
 SHORT_TXTYPE_FORMAT = "B"
 
 TWO_WEEKS = 2 * 7 * 24 * 3600
-MAX_EXPIRATION = 4 * 2016  # Two months
+MAX_EXPIRATION = 4 * 20160  # Monaparty: Monacoin blocks are 90 s (v9 "Fix MAX_EXPIRATION for Monacoin.")
 
 MEMPOOL_BLOCK_HASH = "mempool"
 MEMPOOL_BLOCK_INDEX = 9999999
