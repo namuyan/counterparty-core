@@ -212,6 +212,40 @@ def _block_bound(max_block_index, alias):
     return f" AND {alias}.block_index < {int(max_block_index)}"
 
 
+MONAPARTY_ASSET_FLAG_COLUMNS = ("listed", "reassignable", "vendable", "fungible")
+MONAPARTY_ASSETS_INFO_COLUMNS = (*MONAPARTY_ASSET_FLAG_COLUMNS, "asset_group")
+
+
+def has_monaparty_asset_columns(db):
+    rows = db.execute("SELECT name FROM pragma_table_info('assets_info')").fetchall()
+    columns = {row["name"] if isinstance(row, dict) else row[0] for row in rows}
+    return all(column in columns for column in MONAPARTY_ASSETS_INFO_COLUMNS)
+
+
+def populate_monaparty_asset_columns(db, max_block_index=None):
+    """Fill the Monaparty asset flags (XMPIP-0003/0004/0005/0006) from the
+    latest valid issuance or transfer of each asset, and the NFT group
+    (XMPIP-0020) from ``ledger_db.assets``. The flags cannot change after the
+    creation (v9 rejects a reissuance that changes them), but the latest row
+    wins as for the other ``assets_info`` columns."""
+    bound_i = _block_bound(max_block_index, "i")
+    flag_updates = ",\n".join(
+        f"""{column} = (
+            SELECT i.{column} FROM ledger_db.issuances i
+            WHERE i.asset = a.asset_index AND i.status = 'valid'{bound_i}
+            ORDER BY i.rowid DESC LIMIT 1
+        )"""  # noqa: S608  # nosec B608
+        for column in MONAPARTY_ASSET_FLAG_COLUMNS
+    )
+    db.execute(f"""
+        UPDATE assets_info SET
+        {flag_updates},
+        asset_group = a.asset_group
+        FROM ledger_db.assets a
+        WHERE a.asset_name = assets_info.asset
+    """)  # noqa: S608  # nosec B608
+
+
 def populate_assets_info(db, max_block_index=None):
     """(Re)populate an existing, empty ``assets_info`` table from ``ledger_db``.
 
@@ -331,9 +365,9 @@ def populate_assets_info(db, max_block_index=None):
                     WHERE i.status = 'valid'{bound_i}
                 ), 0)
             ),
-            'The Counterparty protocol native currency',
-            278319,
-            283810
+            'The Monaparty protocol native currency',
+            {int(getattr(config, "BURN_START", 0) or 0)},
+            {int(getattr(config, "BURN_END", 0) or 0)}
     """)  # noqa: S608  # nosec B608
 
     # ``supply`` above counts issuances only; subtract destructions. Done as a
@@ -375,3 +409,8 @@ def populate_assets_info(db, max_block_index=None):
     db.execute("DROP TABLE issuances_quantity")
     db.execute("DROP TABLE destructions_quantity")
     db.execute("DROP TABLE supplies")
+
+    # Monaparty columns (State DB migration 0017). Absent while migration 0004
+    # builds the table; 0017 adds them and fills them with the same function.
+    if has_monaparty_asset_columns(db):
+        populate_monaparty_asset_columns(db, max_block_index=max_block_index)

@@ -576,15 +576,39 @@ def compose(
     description: str = None,
     mime_type: str = "",
     skip_validation: bool = False,
+    listed: bool = None,
+    reassignable: bool = None,
+    vendable: bool = None,
+    fungible: bool = None,
 ):
+    """Monaparty v9 ``issuance.compose``: ID 20 (``>QQB?If``) or ID 21
+    (``>QQBB``) with the asset flags in the flags byte (XMPIP-0003/0004/0005/
+    0006/0020). A non-fungible asset (``fungible=False``) is issued with the
+    ID 21 format, ``asset`` being the asset group name.
+
+    The upstream-only options cannot be encoded in these formats: ``lock``
+    is written as the description ``LOCK`` (as in v9), ``reset`` and a binary
+    ``mime_type`` are refused.
+    """
+    if reset:
+        raise exceptions.ComposeError("reset is not supported on Monaparty")
+    if mime_type not in (None, "", "text/plain"):
+        raise exceptions.ComposeError("mime_type is not supported on Monaparty")
+    if lock:
+        if description not in (None, "") and description.lower() != "lock":
+            raise exceptions.ComposeError(
+                "to lock an asset, compose an issuance with the description LOCK and no other description"
+            )
+        description = "LOCK"
+    if description is None:
+        description = ""
+
+    block_index = CurrentState().current_block_index()
+
     # Callability is deprecated, so for re‐issuances set relevant parameters
     # to old values; for first issuances, make uncallable.
     issuances = ledger.issuances.get_issuances(
-        db,
-        asset=asset,
-        status="valid",
-        first=True,
-        current_block_index=CurrentState().current_block_index(),
+        db, asset=asset, status="valid", first=True, current_block_index=block_index
     )
     if issuances:
         last_issuance = issuances[-1]
@@ -596,28 +620,30 @@ def compose(
         call_date = 0
         call_price = 0.0
 
-    # check subasset
+    # check subasset (``fungible`` can be None: only False means non-fungible)
     subasset_parent = None
     subasset_longname = None
-    if protocol.enabled("subassets"):  # Protocol change.
+    if fungible is not False and protocol.enabled("subassets"):
         subasset_parent, subasset_longname = assetnames.parse_subasset_from_asset_name(
             asset, protocol.enabled("allow_subassets_on_numerics")
         )
         if subasset_longname is not None:
-            # try to find an existing subasset
             assets = ledger.issuances.get_assets_by_longname(db, subasset_longname)
             if len(assets) > 0:
                 # this is a reissuance
                 asset = assets[0]["asset_name"]
             else:
-                # this is a new issuance
-                #   generate a random numeric asset id which will map to this subasset
+                # this is a new issuance: a random numeric asset for the subasset
                 asset = assetnames.generate_random_asset(subasset_longname)
+    elif fungible is False and protocol.enabled("non_fungible_assets"):
+        # non-fungible is always a new issuance into the group ``asset``
+        subasset_longname = asset
+        # not seeded by the group name: every asset of a group is a new one
+        subasset_parent = assetnames.generate_random_asset()
+        asset = subasset_parent
 
     asset_id = ledger.issuances.generate_asset_id(asset)
-    asset_name = ledger.issuances.generate_asset_name(
-        asset_id
-    )  # This will remove leading zeros in the numeric assets
+    asset_name = ledger.issuances.generate_asset_name(asset_id)
 
     (  # pylint: disable=unbalanced-tuple-unpacking
         call_date,
@@ -626,8 +652,8 @@ def compose(
         _fee,
         validated_description,
         divisible,
-        lock,
-        reset,
+        _lock,
+        _reset,
         reissuance,
         _reissued_asset_longname,
     ) = validate(
@@ -636,148 +662,66 @@ def compose(
         asset_name,
         quantity,
         divisible,
-        lock,
-        reset,
+        None,
+        None,
         callable_,
         call_date,
         call_price,
         description,
         subasset_parent,
         subasset_longname,
-        CurrentState().current_block_index(),
-        mime_type,
+        block_index,
+        "",
+        destination=transfer_destination,
+        listed=listed,
+        reassignable=reassignable,
+        vendable=vendable,
+        fungible=fungible,
     )
     if problems and not skip_validation:
         raise exceptions.ComposeError(problems)
 
+    if divisible is None:
+        divisible = True
+    flags = pack_flags(divisible, listed, reassignable, vendable, fungible)
+    encoded_description = (validated_description or "").encode("utf-8")
+
     if subasset_longname is None or reissuance:
-        # Type 20 standard issuance FORMAT_2 >QQ??If
-        #   used for standard issuances and all reissuances
-        if protocol.enabled("issuance_backwards_compatibility"):
-            data = messagetype.pack(LR_ISSUANCE_ID)
+        # Type 20 standard issuance FORMAT_2 >QQB?If, for standard issuances
+        # and all reissuances
+        data = messagetype.pack(ID)
+        if len(encoded_description) <= 42 and not protocol.enabled("pascal_string_removed"):
+            curr_format = FORMAT_2 + f"{len(encoded_description) + 1}p"
         else:
-            data = messagetype.pack(ID)
-
-        if protocol.enabled("taproot_support"):
-            data_array = [
-                asset_id,
-                quantity,
-                divisible,
-                lock,
-                reset,
-                mime_type,
-            ]
-            if description is not None:
-                data_array.append(helpers.content_to_bytes(description, mime_type or "text/plain"))
-            else:
-                data_array.append(None)
-            data += cbor2.dumps(data_array)
-
-        else:
-            asset_format = protocol.get_value_by_block_index("issuance_asset_serialization_format")
-            asset_format_length = protocol.get_value_by_block_index(
-                "issuance_asset_serialization_length"
-            )
-
-            if description is None and protocol.enabled("issuance_description_special_null"):
-                # a special message is created to be catched by the parse function
-                curr_format = (
-                    asset_format + f"{len(DESCRIPTION_MARK_BYTE) + len(DESCRIPTION_NULL_ACTION)}s"
-                )
-                encoded_description = DESCRIPTION_MARK_BYTE + DESCRIPTION_NULL_ACTION.encode(
-                    "utf-8"
-                )
-            else:
-                if (len(validated_description) <= 42) and not protocol.enabled(
-                    "pascal_string_removed"
-                ):
-                    curr_format = FORMAT_2 + f"{len(validated_description) + 1}p"
-                else:
-                    curr_format = asset_format + f"{len(validated_description)}s"
-
-                encoded_description = validated_description.encode("utf-8")
-
-            data += _compose_issuance_data(
-                asset_format_length,
-                curr_format,
-                asset_id,
-                quantity,
-                divisible,
-                lock,
-                reset,
-                encoded_description,
-                callable_,
-                call_date,
-                call_price,
-            )
+            curr_format = FORMAT_2 + f"{len(encoded_description)}s"
+        data += struct.pack(
+            curr_format,
+            asset_id,
+            quantity,
+            flags,
+            1 if callable_ else 0,
+            call_date or 0,
+            call_price or 0.0,
+            encoded_description,
+        )
     else:
-        # Type 21 subasset issuance SUBASSET_FORMAT >QQ?B
-        #   Used only for initial subasset issuance
-        # compacts a subasset name to save space
+        # Type 21 SUBASSET_FORMAT >QQBB, for the initial subasset issuance and
+        # the non-fungible asset issuance
         compacted_subasset_longname = assetnames.compact_subasset_longname(subasset_longname)
         compacted_subasset_length = len(compacted_subasset_longname)
-        if protocol.enabled("issuance_backwards_compatibility"):
-            data = messagetype.pack(LR_SUBASSET_ID)
-        else:
-            data = messagetype.pack(SUBASSET_ID)
-
-        if protocol.enabled("taproot_support"):
-            data_array = [
-                asset_id,
-                quantity,
-                1 if divisible else 0,
-                1 if lock else 0,
-                1 if reset else 0,
-                compacted_subasset_length,
-                compacted_subasset_longname,
-                mime_type,
-            ]
-            if validated_description is not None:
-                data_array.append(
-                    helpers.content_to_bytes(validated_description, mime_type or "text/plain")
-                )
-            else:
-                data_array.append(None)
-            data += cbor2.dumps(data_array)
-
-        else:
-            subasset_format = protocol.get_value_by_block_index(
-                "issuance_subasset_serialization_format", CurrentState().current_block_index()
-            )
-            subasset_format_length = protocol.get_value_by_block_index(
-                "issuance_subasset_serialization_length", CurrentState().current_block_index()
-            )
-
-            if description is None and protocol.enabled("issuance_description_special_null"):  # noqa: E711
-                # a special message is created to be catched by the parse function
-                curr_format = (
-                    subasset_format
-                    + f"{compacted_subasset_length}s"
-                    + f"{len(DESCRIPTION_MARK_BYTE) + len(DESCRIPTION_NULL_ACTION)}s"
-                )
-                encoded_description = DESCRIPTION_MARK_BYTE + DESCRIPTION_NULL_ACTION.encode(
-                    "utf-8"
-                )
-            else:
-                curr_format = (
-                    subasset_format
-                    + f"{compacted_subasset_length}s"
-                    + f"{len(validated_description)}s"
-                )
-                encoded_description = validated_description.encode("utf-8")
-
-            data += _compose_issuance_data_subasset(
-                subasset_format_length,
-                curr_format,
-                asset_id,
-                quantity,
-                divisible,
-                lock,
-                reset,
-                compacted_subasset_length,
-                compacted_subasset_longname,
-                encoded_description,
-            )
+        data = messagetype.pack(SUBASSET_ID)
+        curr_format = (
+            SUBASSET_FORMAT + f"{compacted_subasset_length}s" + f"{len(encoded_description)}s"
+        )
+        data += struct.pack(
+            curr_format,
+            asset_id,
+            quantity,
+            flags,
+            compacted_subasset_length,
+            compacted_subasset_longname,
+            encoded_description,
+        )
 
     if transfer_destination:
         destination_outputs = [(transfer_destination, None)]

@@ -39,6 +39,8 @@ MIGRATIONS_AFTER_ROLLBACK = [
     # 0016 indexes tables that 0006 drops and recreates, so it must be
     # re-applied with them.
     "0016.add_rollback_block_index_indexes",
+    # Monaparty: re-adds its columns to the ``assets_info`` that 0004 recreates.
+    "0017.add_monaparty_asset_columns",
 ]
 
 ROLLBACKABLE_TABLES = [

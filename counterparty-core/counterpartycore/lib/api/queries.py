@@ -12,6 +12,7 @@ from typing import Literal
 import apsw
 from sentry_sdk import start_span as start_sentry_span
 
+from counterpartycore.lib import config
 from counterpartycore.lib.ledger.markets import (
     compute_pool_fill,
     compute_pool_input_for_target_price,
@@ -2369,7 +2370,7 @@ def get_debits_by_asset(
 ):
     """
     Returns the debits of an asset
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param str action: The action to filter by
     :param int cursor: The last index of the debits to return
     :param int limit: The maximum number of debits to return (e.g. 5)
@@ -2548,7 +2549,7 @@ def get_sends_by_asset(
 ):
     """
     Returns the sends, include Enhanced and MPMA sends, of an asset
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param str send_type: The type of the send to return
     :param int cursor: The last index of the debits to return
     :param int limit: The maximum number of debits to return (e.g. 5)
@@ -2668,7 +2669,7 @@ def get_valid_destructions_by_asset(
 ):
     """
     Returns the destructions of a block
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param int cursor: The last index of the destructions to return
     :param int limit: The maximum number of destructions to return (e.g. 5)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
@@ -3013,7 +3014,7 @@ def get_dispenses_by_asset(
 ):
     """
     Returns the dispenses of an asset
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param int block_index: The index of the block to return
     :param int cursor: The last index of the dispenses to return
     :param int limit: The maximum number of dispenses to return (e.g. 5)
@@ -3046,7 +3047,7 @@ def get_dispenses_by_source_and_asset(
     """
     Returns the dispenses of an address and an asset
     :param str address: The address to return (e.g. $ADDRESS_1)
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param int cursor: The last index of the dispenses to return
     :param int limit: The maximum number of dispenses to return (e.g. 5)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
@@ -3075,7 +3076,7 @@ def get_dispenses_by_destination_and_asset(
     """
     Returns the dispenses of an address and an asset
     :param str address: The address to return (e.g. $ADDRESS_2)
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param int cursor: The last index of the dispenses to return
     :param int limit: The maximum number of dispenses to return (e.g. 5)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
@@ -3258,7 +3259,7 @@ def get_balances_by_addresses(
     Returns the balances of several addresses
     :param str addresses: Comma separated list of addresses (e.g. $ADDRESS_1,$ADDRESS_2)
     :param str type: The type of balances to return
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param str cursor: The last index of the balances to return
     :param int limit: The maximum number of balances to return (e.g. 5)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
@@ -3393,7 +3394,7 @@ def get_balances_by_address_and_asset(
     """
     Returns the balances of an address and asset
     :param str address: The address to return (e.g. $ADDRESS_1)
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param str type: The type of balances to return
     :param int cursor: The last index of the balances to return
     :param int limit: The maximum number of balances to return (e.g. 5)
@@ -3428,7 +3429,7 @@ def get_balances_by_asset_and_address(state_db, asset: str, address: str):
     """
     Returns the balances of an address and asset
     :param str address: The address to return (e.g. $ADDRESS_1)
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     """
     return get_balances_by_address_and_asset(state_db, address, asset)
 
@@ -3851,7 +3852,7 @@ def get_dispensers_by_asset(
 ):
     """
     Returns the dispensers of an asset
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param str status: The status of the dispensers to return
     :param bool exclude_with_oracle: Whether to exclude dispensers with an oracle
     :param int cursor: The last index of the dispensers to return
@@ -3877,7 +3878,7 @@ def get_dispenser_by_address_and_asset(state_db, address: str, asset: str):
     """
     Returns the dispenser of an address and an asset
     :param str address: The address to return (e.g. $ADDRESS_1)
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
     """
     return select_row(
@@ -3943,6 +3944,83 @@ def get_subassets_by_asset(
         state_db,
         "assets_info",
         where=where,
+        last_cursor=cursor,
+        limit=limit,
+        offset=offset,
+    )
+
+
+def get_assetgroups(ledger_db, cursor: int = None, limit: int = 100, offset: int = None):
+    """
+    Returns the valid asset group records (Monaparty XMPIP-0020: one record per non-fungible asset issued into a group)
+    :param int cursor: The last index of the asset group records to return
+    :param int limit: The maximum number of asset group records to return (e.g. 5)
+    :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
+    """
+    return select_rows(
+        ledger_db,
+        "assetgroups",
+        where={"status": "valid"},
+        last_cursor=cursor,
+        limit=limit,
+        offset=offset,
+    )
+
+
+def get_assetgroup(
+    ledger_db, asset_group: str, cursor: int = None, limit: int = 100, offset: int = None
+):
+    """
+    Returns the valid records of an asset group (Monaparty XMPIP-0020)
+    :param str asset_group: The name of the asset group
+    :param int cursor: The last index of the asset group records to return
+    :param int limit: The maximum number of asset group records to return (e.g. 5)
+    :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
+    """
+    return select_rows(
+        ledger_db,
+        "assetgroups",
+        where={"asset_group": asset_group, "status": "valid"},
+        last_cursor=cursor,
+        limit=limit,
+        offset=offset,
+    )
+
+
+def get_assets_by_assetgroup(
+    state_db, asset_group: str, cursor: int = None, limit: int = 100, offset: int = None
+):
+    """
+    Returns the non-fungible assets of an asset group (Monaparty XMPIP-0020)
+    :param str asset_group: The name of the asset group
+    :param int cursor: The last index of the assets to return
+    :param int limit: The maximum number of assets to return (e.g. 5)
+    :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
+    """
+    return select_rows(
+        state_db,
+        "assets_info",
+        where={"asset_group": asset_group},
+        last_cursor=cursor,
+        limit=limit,
+        offset=offset,
+    )
+
+
+def get_assetgroups_by_owner(
+    ledger_db, address: str, cursor: int = None, limit: int = 100, offset: int = None
+):
+    """
+    Returns the valid asset group records of an owner (Monaparty XMPIP-0020)
+    :param str address: The owner of the asset groups (e.g. $ADDRESS_1)
+    :param int cursor: The last index of the asset group records to return
+    :param int limit: The maximum number of asset group records to return (e.g. 5)
+    :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
+    """
+    return select_rows(
+        ledger_db,
+        "assetgroups",
+        where={"owner": address, "status": "valid"},
         last_cursor=cursor,
         limit=limit,
         offset=offset,
@@ -4281,7 +4359,7 @@ def get_orders_by_asset(
 ):
     """
     Returns the orders of an asset
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param str status: The status of the orders to return
     :param str get_asset: The get asset to return
     :param str give_asset: The give asset to return
@@ -4357,8 +4435,8 @@ def get_orders_by_two_assets(
 ):
     """
     Returns the orders to exchange two assets
-    :param str asset1: The first asset to return (e.g. BTC)
-    :param str asset2: The second asset to return (e.g. XCP)
+    :param str asset1: The first asset to return (e.g. MONA)
+    :param str asset2: The second asset to return (e.g. XMP)
     :param str status: The status of the orders to return
     :param int cursor: The last index of the orders to return
     :param int limit: The maximum number of orders to return (e.g. 5)
@@ -4402,7 +4480,7 @@ def get_asset_holders(
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
     :param str sort: The sort order of the holders to return (overrides the `cursor` parameter) (e.g. quantity:desc)
     """
-    table_name = "xcp_holders" if asset.upper() == "XCP" else "asset_holders"
+    table_name = "xcp_holders" if asset.upper() == config.XCP else "asset_holders"
     return select_rows(
         state_db,
         table_name,
@@ -4509,7 +4587,7 @@ def get_order_matches_by_asset(
 ):
     """
     Returns the orders of an asset
-    :param str asset: The asset to return (e.g. XCP)
+    :param str asset: The asset to return (e.g. XMP)
     :param str status: The status of the order matches to return
     :param str forward_asset: The forward asset to return
     :param str backward_asset: The backward asset to return
@@ -4560,8 +4638,8 @@ def get_order_matches_by_two_assets(
 ):
     """
     Returns the orders to exchange two assets
-    :param str asset1: The first asset to return (e.g. BTC)
-    :param str asset2: The second asset to return (e.g. XCP)
+    :param str asset1: The first asset to return (e.g. MONA)
+    :param str asset2: The second asset to return (e.g. XMP)
     :param str status: The status of the order matches to return
     :param int block_index: The block index of the order matches to return
     :param int cursor: The last index of the order matches to return
@@ -4956,7 +5034,7 @@ def get_pool_by_pair(
 ):
     """
     Returns the AMM pool for a given asset pair
-    :param str asset1: The first asset in the pair (e.g. XCP)
+    :param str asset1: The first asset in the pair (e.g. XMP)
     :param str asset2: The second asset in the pair (e.g. POOLTEST)
     """
     asset1 = asset1.upper()
@@ -4979,7 +5057,7 @@ def get_pool_deposits_by_pair(
 ):
     """
     Returns deposits for a given pool pair
-    :param str asset1: The first asset in the pair (e.g. XCP)
+    :param str asset1: The first asset in the pair (e.g. XMP)
     :param str asset2: The second asset in the pair (e.g. $ASSET_1)
     :param int cursor: The last index of the deposits to return
     :param int limit: The maximum number of deposits to return (e.g. 5)
@@ -5009,7 +5087,7 @@ def get_pool_withdrawals_by_pair(
 ):
     """
     Returns withdrawals for a given pool pair
-    :param str asset1: The first asset in the pair (e.g. XCP)
+    :param str asset1: The first asset in the pair (e.g. XMP)
     :param str asset2: The second asset in the pair (e.g. $ASSET_1)
     :param int cursor: The last index of the withdrawals to return
     :param int limit: The maximum number of withdrawals to return (e.g. 5)
@@ -5039,7 +5117,7 @@ def get_pool_matches_by_pair(
 ):
     """
     Returns pool matches (swaps) for a given pool pair
-    :param str asset1: The first asset in the pair (e.g. XCP)
+    :param str asset1: The first asset in the pair (e.g. XMP)
     :param str asset2: The second asset in the pair (e.g. $ASSET_1)
     :param int cursor: The last index of the pool matches to return
     :param int limit: The maximum number of pool matches to return (e.g. 5)
@@ -5265,7 +5343,7 @@ def get_pool_price_history(
     Returns the price history for a pool pair (reserve snapshots at each state change).
     Each entry includes block_index, reserves, and computed price.
     Can be used to build price charts and compute TWAP.
-    :param str asset1: The first asset in the pair (e.g. XCP)
+    :param str asset1: The first asset in the pair (e.g. XMP)
     :param str asset2: The second asset in the pair (e.g. $ASSET_1)
     :param int cursor: The last index of the entries to return
     :param int limit: The maximum number of entries to return (e.g. 100)
@@ -5313,7 +5391,7 @@ def get_pool_quote(state_db, asset1: str, asset2: str, quantity: int):
     """
     Returns the estimated swap output considering both AMM pool and resting order book.
     Reflects current state only; actual execution may differ if trades confirm before yours.
-    :param asset1: The asset you want to sell (e.g. XCP)
+    :param asset1: The asset you want to sell (e.g. XMP)
     :param asset2: The asset you want to receive (e.g. $ASSET_1)
     :param quantity: The quantity of asset1 to sell (in satoshis) (e.g. 1000000)
     """
@@ -5439,7 +5517,7 @@ def get_pool_quote(state_db, asset1: str, asset2: str, quantity: int):
 def get_pool_quote_deposit(state_db, asset1: str, asset2: str, quantity: int):
     """
     Returns the required quantities of both assets and expected LP tokens for a deposit.
-    :param asset1: The first asset in the pair (e.g. XCP)
+    :param asset1: The first asset in the pair (e.g. XMP)
     :param asset2: The second asset in the pair (e.g. $ASSET_1)
     :param quantity: The quantity of asset1 to deposit (in satoshis) (e.g. 1000000)
     """
@@ -5487,7 +5565,7 @@ def get_pool_quote_deposit(state_db, asset1: str, asset2: str, quantity: int):
 def get_pool_quote_withdraw(state_db, asset1: str, asset2: str, quantity: int):
     """
     Returns the estimated assets received for burning a given amount of LP tokens.
-    :param asset1: The first asset in the pair (e.g. XCP)
+    :param asset1: The first asset in the pair (e.g. XMP)
     :param asset2: The second asset in the pair (e.g. $ASSET_1)
     :param quantity: The quantity of LP tokens to destroy (in satoshis) (e.g. 1000000)
     """

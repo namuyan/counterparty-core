@@ -239,6 +239,11 @@ ALL_ROUTES = {
     "/v2/assets/<asset>/holders": (queries.get_asset_holders, "assets"),
     "/v2/assets/<asset>/dispenses": (queries.get_dispenses_by_asset, "assets"),
     "/v2/assets/<asset>/subassets": (queries.get_subassets_by_asset, "assets"),
+    # Monaparty: asset groups of non-fungible assets (XMPIP-0020)
+    "/v2/assetgroups": (queries.get_assetgroups, "assets"),
+    "/v2/assetgroups/<asset_group>": (queries.get_assetgroup, "assets"),
+    "/v2/assetgroups/<asset_group>/assets": (queries.get_assets_by_assetgroup, "assets"),
+    "/v2/addresses/<address>/assetgroups": (queries.get_assetgroups_by_owner, "addresses"),
     "/v2/assets/<asset>/fairminters": (queries.get_fairminters_by_asset, "assets"),
     "/v2/assets/<asset>/fairmints": (queries.get_fairmints_by_asset, "assets"),
     "/v2/assets/<asset>/fairmints/<address>": (

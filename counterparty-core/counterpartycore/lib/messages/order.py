@@ -997,7 +997,10 @@ def expire_order_matches(db, block_index):
             )
             # Set BTC sell order status as expired only if there are no pending order matches
             if len(order_matches_pending) == 0:
-                if order_match["backward_asset"] == config.BTC and order_match["status"] == "expired":
+                if (
+                    order_match["backward_asset"] == config.BTC
+                    and order_match["status"] == "expired"
+                ):
                     cancel_order(
                         db,
                         ledger.markets.get_order(db, order_hash=order_match["tx1_hash"])[0],
@@ -1005,7 +1008,10 @@ def expire_order_matches(db, block_index):
                         block_index,
                         0,
                     )
-                if order_match["forward_asset"] == config.BTC and order_match["status"] == "expired":
+                if (
+                    order_match["forward_asset"] == config.BTC
+                    and order_match["status"] == "expired"
+                ):
                     cancel_order(
                         db,
                         ledger.markets.get_order(db, order_hash=order_match["tx0_hash"])[0],

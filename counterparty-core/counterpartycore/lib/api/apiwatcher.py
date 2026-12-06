@@ -15,7 +15,11 @@ from counterpartycore.lib.api.parsedevents import (
     get_last_parsed_event_index,
     update_last_parsed_events_cache,
 )
-from counterpartycore.lib.api.statetables import ASSET_EVENTS, XCP_DESTROY_EVENTS
+from counterpartycore.lib.api.statetables import (
+    ASSET_EVENTS,
+    MONAPARTY_ASSET_FLAG_COLUMNS,
+    XCP_DESTROY_EVENTS,
+)
 from counterpartycore.lib.utils import database, hashcodec
 from counterpartycore.lib.utils.helpers import deadline_timeout, format_duration
 
@@ -336,10 +340,12 @@ def update_assets_info(state_db, event):
     if event["event"] == "ASSET_CREATION":
         sql = """
             INSERT OR REPLACE INTO assets_info 
-                (asset, asset_id, asset_longname, first_issuance_block_index) 
+                (asset, asset_id, asset_longname, asset_group, first_issuance_block_index) 
             VALUES 
-                (:asset_name, :asset_id, :asset_longname, :block_index)
+                (:asset_name, :asset_id, :asset_longname, :asset_group, :block_index)
             """
+        # Monaparty: NFT group (XMPIP-0020)
+        event_bindings.setdefault("asset_group", None)
         cursor = state_db.cursor()
         cursor.execute(sql, event_bindings)
         return
@@ -377,6 +383,10 @@ def update_assets_info(state_db, event):
             set_data.append("description_locked = :description_locked")
         if existing_asset is None or not existing_asset["issuer"]:  # first issuance
             set_data.append("issuer = :issuer")
+        # Monaparty asset flags (XMPIP-0003/0004/0005/0006)
+        for flag in MONAPARTY_ASSET_FLAG_COLUMNS:
+            if event_bindings.get(flag) is not None:
+                set_data.append(f"{flag} = :{flag}")
         set_data = ", ".join(set_data)
 
         sql = f"UPDATE assets_info SET {set_data} WHERE asset = :asset"  # noqa: S608 # nosec B608

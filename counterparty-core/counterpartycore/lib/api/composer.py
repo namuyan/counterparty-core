@@ -31,7 +31,7 @@ from counterpartycore.lib import (
     ledger,
     messages,
 )
-from counterpartycore.lib.parser import deserialize, messagetype, utxosinfo
+from counterpartycore.lib.parser import deserialize, messagetype, protocol, utxosinfo
 from counterpartycore.lib.utils import database, helpers, multisig, script
 
 MAX_INPUTS_SET = 100
@@ -170,6 +170,8 @@ def determine_encoding(source, data, destinations, construct_params):
             encoding = "multisig"
     else:
         encoding = desired_encoding
+    if encoding == "taproot" and not protocol.enabled("taproot_support"):
+        raise exceptions.ComposeError(f"`taproot` encoding is not available on {config.XCP_NAME}")
     if encoding == "taproot":
         if ":" in source:
             raise exceptions.ComposeError("Cannot use `taproot` encoding for UTXO transactions")
@@ -1200,7 +1202,27 @@ def get_default_args(func):
     }
 
 
+# Monaparty: messages of the upstream features that are frozen on Monaparty
+# (not activated) -> the protocol change that would enable them.
+MONAPARTY_FROZEN_MESSAGES = {
+    "fairminter": "fairminter",
+    "fairmint": "fairminter",
+    "attach": "utxo_support",
+    "detach": "utxo_support",
+    "move": "utxo_support",
+    "pooldeposit": "amm_pools",
+    "poolwithdraw": "amm_pools",
+}
+
+
+def check_message_enabled(name):
+    change = MONAPARTY_FROZEN_MESSAGES.get(name)
+    if change is not None and not protocol.enabled(change):
+        raise exceptions.ComposeError(f"{name} is not available on {config.XCP_NAME}")
+
+
 def compose_data(db, name, params, accept_missing_params=False, skip_validation=False):
+    check_message_enabled(name)
     try:
         compose_method = sys.modules[f"counterpartycore.lib.messages.{name}"].compose
     except KeyError as e:

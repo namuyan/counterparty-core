@@ -673,9 +673,9 @@ def create_app():
     @dispatcher.add_method
     def get_supply(asset):
         with LedgerDBConnectionPool().connection() as db:
-            if asset == "BTC":
+            if asset == config.BTC:
                 return backend.bitcoind.get_btc_supply(normalize=False)
-            if asset == "XCP":
+            if asset == config.XCP:
                 return ledger.supplies.xcp_supply(db)
             asset = ledger.issuances.resolve_subasset_longname(db, asset)
             return ledger.supplies.asset_supply(db, asset)

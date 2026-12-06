@@ -92,6 +92,11 @@ def compose(db, source, destination, quantity, skip_validation: bool = False):
     if problems and not skip_validation:
         raise exceptions.ComposeError(problems)
 
+    # Monaparty: as in v9, a dispense is a plain payment to the dispenser (no
+    # data) until the upstream dispense message is enabled.
+    if not protocol.enabled("enable_dispense_tx"):
+        return (source, [(destination, quantity)], None)
+
     # create data
     data = struct.pack(config.SHORT_TXTYPE_FORMAT, dispenser_module.DISPENSE_ID)
     data += b"\x00"

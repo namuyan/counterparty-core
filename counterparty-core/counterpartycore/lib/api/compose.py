@@ -342,7 +342,7 @@ def compose_destroy(db, address: str, asset: str, quantity: int, tag: str, **con
     """
     Composes a transaction to destroy a quantity of an asset.
     :param address: The address that will be sending the asset to be destroyed (e.g. $ADDRESS_1)
-    :param asset: The asset to be destroyed (e.g. XCP)
+    :param asset: The asset to be destroyed (e.g. XMP)
     :param quantity: The quantity of the asset to be destroyed (in satoshis, hence integer) (e.g. 1000)
     :param tag: A tag for the destruction (e.g. "bugs!")
     """
@@ -365,7 +365,7 @@ def compose_dispenser(
     """
     Composes a transaction to opens or closes a dispenser for a given asset at a given rate of main chain asset (BTC). Escrowed quantity on open must be equal or greater than give_quantity. It is suggested that you escrow multiples of give_quantity to ease dispenser operation.
     :param address: The address that will be dispensing (must have the necessary escrow_quantity of the specified asset) (e.g. $ADDRESS_9)
-    :param asset: The asset or subasset to dispense (e.g. XCP)
+    :param asset: The asset or subasset to dispense (e.g. XMP)
     :param give_quantity: The quantity of the asset to dispense (in satoshis, hence integer) (e.g. 1000)
     :param escrow_quantity: The quantity of the asset to reserve for this dispenser (in satoshis, hence integer) (e.g. 1000)
     :param mainchainrate: The quantity of the main chain asset (BTC) per dispensed portion (in satoshis, hence integer) (e.g. 100)
@@ -394,7 +394,7 @@ def compose_dividend(
     :param address: The address that will be issuing the dividend (must have the ownership of the asset which the dividend is being issued on) (e.g. $ADDRESS_1)
     :param quantity_per_unit: The amount of dividend_asset rewarded (in satoshis, hence integer) (e.g. 1)
     :param asset: The asset or subasset that the dividends are being rewarded on (e.g. MYASSETA)
-    :param dividend_asset: The asset or subasset that the dividends are paid in (e.g. XCP)
+    :param dividend_asset: The asset or subasset that the dividends are paid in (e.g. XMP)
     """
     params = {
         "source": address,
@@ -428,19 +428,27 @@ def compose_issuance(
     reset: bool = False,
     description: str = None,
     mime_type: str = "",
+    listed: bool = True,
+    reassignable: bool = True,
+    vendable: bool = True,
+    fungible: bool = True,
     **construct_params,
 ):
     """
-    Composes a transaction to Issue a new asset, issue more of an existing asset, lock an asset, reset existing supply, or transfer the ownership of an asset.
+    Composes a transaction to Issue a new asset, issue more of an existing asset, lock an asset, or transfer the ownership of an asset.
     :param address: The address that will be issuing or transfering the asset (e.g. $ADDRESS_1)
     :param asset: The assets to issue or transfer. This can also be a subasset longname for new subasset issuances (e.g. XCPTEST)
     :param quantity: The quantity of the asset to issue (set to 0 if transferring an asset) (in satoshis, hence integer) (e.g. 1000)
     :param transfer_destination: The address to receive the asset (e.g. $ADDRESS_1)
     :param divisible: Whether this asset is divisible or not (if a transfer, this value must match the value specified when the asset was originally issued)
-    :param lock: Whether this issuance should lock supply of this asset forever
-    :param reset: Wether this issuance should reset any existing supply
+    :param lock: Whether this issuance should lock supply of this asset forever (Monaparty: sent as the description `LOCK`, so no other description can be given)
+    :param reset: Not supported on Monaparty
     :param description: A textual description for the asset
-    :param mime_type: The MIME type of the description. For binary MIME type, the `description` must be in hexadecimal format (default: text/plain).
+    :param mime_type: Not supported on Monaparty (text/plain only)
+    :param listed: Whether the asset can be traded on the DEX (Monaparty XMPIP-0003; cannot be changed after the first issuance)
+    :param reassignable: Whether the asset can be sent to an address other than the issuer (Monaparty XMPIP-0004; cannot be changed after the first issuance)
+    :param vendable: Whether the asset can be sold with a dispenser (Monaparty XMPIP-0005; cannot be changed after the first issuance)
+    :param fungible: Set to false to issue a non-fungible asset into the asset group `asset` (Monaparty XMPIP-0020; quantity 1, not divisible)
     """
     params = {
         "source": address,
@@ -452,6 +460,10 @@ def compose_issuance(
         "reset": reset,
         "description": description,
         "mime_type": mime_type,
+        "listed": listed,
+        "reassignable": reassignable,
+        "vendable": vendable,
+        "fungible": fungible,
     }
     return _compose_with_pending_asset_guard(db, "issuance", params, asset, construct_params)
 
@@ -526,7 +538,7 @@ def compose_order(
     """
     Composes a transaction to place an order on the distributed exchange.
     :param address: The address that will be issuing the order request (must have the necessary quantity of the specified asset to give) (e.g. $ADDRESS_1)
-    :param give_asset: The asset that will be given in the trade (e.g. XCP)
+    :param give_asset: The asset that will be given in the trade (e.g. XMP)
     :param give_quantity: The quantity of the asset that will be given (in satoshis, hence integer) (e.g. 1000)
     :param get_asset: The asset that will be received in the trade (e.g. $ASSET_1)
     :param get_quantity: The quantity of the asset that will be received (in satoshis, hence integer) (e.g. 1000)
@@ -561,7 +573,7 @@ def compose_send(
     Composes a transaction to send a quantity of an asset to another address.
     :param address: The address that will be sending (must have the necessary quantity of the specified asset) (e.g. $ADDRESS_1)
     :param destination: The address that will be receiving the asset (e.g. $ADDRESS_2)
-    :param asset: The asset or subasset to send (e.g. XCP)
+    :param asset: The asset or subasset to send (e.g. XMP)
     :param quantity: The quantity of the asset to send (in satoshis, hence integer) (e.g. 1000)
     :param memo: The Memo associated with this transaction
     :param memo_is_hex: Whether the memo field is a hexadecimal string
@@ -755,7 +767,7 @@ def compose_pooldeposit(
     For subsequent deposits, quantities are maximums; only proportional amounts are debited.
     Use the quote/deposit endpoint to get the current ratio before composing.
     :param address: The address providing liquidity (e.g. $ADDRESS_1)
-    :param asset_a: The first asset in the pair (e.g. XCP)
+    :param asset_a: The first asset in the pair (e.g. XMP)
     :param asset_b: The second asset in the pair (e.g. POOLTEST)
     :param quantity_a: The quantity of asset_a to deposit (in satoshis, hence integer) (e.g. 1000000)
     :param quantity_b: The quantity of asset_b to deposit (in satoshis, hence integer) (e.g. 1000000)
@@ -799,7 +811,7 @@ def compose_poolwithdraw(
     """
     Composes a transaction to withdraw liquidity from an AMM pool.
     :param address: The address withdrawing liquidity (e.g. $ADDRESS_1)
-    :param asset_a: The first asset in the pair (e.g. XCP)
+    :param asset_a: The first asset in the pair (e.g. XMP)
     :param asset_b: The second asset in the pair (e.g. POOLTEST)
     :param quantity: The quantity of LP tokens to destroy (in satoshis, hence integer) (e.g. 1000000)
     :param min_quantity_a: Minimum asset_a to receive; reverts if slippage exceeds this (e.g. 0)
@@ -846,7 +858,7 @@ def compose_attach(
     Composes a transaction to attach assets from an address to UTXO.
     Warning: after attaching assets to a UTXO, remember to use the `exclude_utxos` parameter to exclude it from subsequent transactions. This is done automatically by the Composer but only once the attach is confirmed.
     :param address: The address from which the assets are attached (e.g. $ADDRESS_1)
-    :param asset: The asset or subasset to attach (e.g. XCP)
+    :param asset: The asset or subasset to attach (e.g. XMP)
     :param quantity: The quantity of the asset to attach (in satoshis, hence integer) (e.g. 1000)
     :param utxo_value: The value of the UTXO to attach the assets to (in satoshis, hence integer)
     :param destination_vout: The vout of the destination output
