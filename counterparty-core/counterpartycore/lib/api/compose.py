@@ -369,9 +369,9 @@ def compose_dispenser(
     :param give_quantity: The quantity of the asset to dispense (in satoshis, hence integer) (e.g. 1000)
     :param escrow_quantity: The quantity of the asset to reserve for this dispenser (in satoshis, hence integer) (e.g. 1000)
     :param mainchainrate: The quantity of the main chain asset (BTC) per dispensed portion (in satoshis, hence integer) (e.g. 100)
-    :param status: The state of the dispenser. 0 for open, 1 for open using open_address, 10 for closed (e.g. 0)
-    :param open_address: The address that you would like to open the dispenser on; MUST be equal to `address` from block 866000 onwards
-    :param oracle_address: The address that you would like to use as a price oracle for this dispenser
+    :param status: The state of the dispenser. 0 for open (or refill), 10 for closed; Monaparty does not support 1 (open using open_address) (e.g. 0)
+    :param open_address: Not supported by Monaparty; must be omitted
+    :param oracle_address: Not supported by Monaparty; must be omitted
     """
     params = {
         "source": address,

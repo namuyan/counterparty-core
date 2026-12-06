@@ -1402,5 +1402,14 @@
         "testnet3_block_index": 99999999,
         "testnet4_block_index": 99999999,
         "signet_block_index": 99999999
+    },
+    "dispenser_extended_formats": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     }
 }

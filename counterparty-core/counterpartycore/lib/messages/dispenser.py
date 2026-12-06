@@ -71,6 +71,11 @@ def validate(
     problems = []
     asset_id = None
 
+    # Monaparty v9 also rejects a dispenser before the activation (compose; parse
+    # is only reached once "dispensers" is enabled).
+    if not protocol.enabled("dispensers", block_index):
+        problems.append("not activated yet.")
+
     if asset == config.BTC:
         problems.append(f"cannot dispense {config.BTC}")
         return None, problems
@@ -88,6 +93,17 @@ def validate(
 
     if problems:
         return None, problems
+
+    # Monaparty: v9 knows only OPEN (0) and CLOSED (10). Opening on an empty
+    # address (1) and the oracle are upstream extensions, frozen with
+    # ``dispenser_extended_formats``.
+    if not protocol.enabled("dispenser_extended_formats", block_index):
+        if status not in [STATUS_OPEN, STATUS_CLOSED]:
+            problems.append(f"invalid status {status}")
+            return None, problems
+        if oracle_address is not None:
+            problems.append("oracle dispensers are not enabled")
+            return None, problems
 
     if status in [STATUS_OPEN, STATUS_OPEN_EMPTY_ADDRESS]:
         # Monaparty: non-vendable assets (XMPIP-0006)
@@ -299,6 +315,13 @@ def compose(
     skip_validation: bool = False,
 ):
     is_oracle_fee_status = status in [STATUS_OPEN, STATUS_OPEN_EMPTY_ADDRESS]
+    if not protocol.enabled("dispenser_extended_formats") and (
+        oracle_address is not None or open_address is not None
+    ):
+        # Monaparty: the v9 message has no room for these addresses.
+        raise exceptions.ComposeError(
+            "open_address and oracle_address are not supported by Monaparty dispensers"
+        )
     if (
         oracle_address is not None
         and is_oracle_fee_status
@@ -427,6 +450,13 @@ def unpack(message, return_dict=False, block_index=None):
             FORMAT, message[0:LENGTH]
         )
         read = LENGTH
+        # Monaparty v9 accepts exactly LENGTH bytes; any trailing byte (an
+        # upstream action or oracle address) makes the message unpackable.
+        if (
+            not protocol.enabled("dispenser_extended_formats", block_index=block_index)
+            and len(message) != LENGTH
+        ):
+            raise exceptions.UnpackError(f"dispenser message must be {LENGTH} bytes")
         if dispenser_status == STATUS_OPEN_EMPTY_ADDRESS or (
             protocol.enabled("dispenser_origin_permission_extended", block_index=block_index)
             and dispenser_status == STATUS_CLOSED

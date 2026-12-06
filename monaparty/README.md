@@ -36,6 +36,8 @@
 - 資産フラグ（XMPIP-0003〜0006・0020）: 発行の形式を `>QQB?If`／`>QQBB` にして flags を展開（形式 1 の `>QQ?` は v9 と同じく bool）。有効化前の非 listed・非 reassignable・NFT は無効、再発行でフラグは変えられない、NFT と assetgroups、手数料（NFT、`fee_revision_2021_1q` の 100 倍）、存在しない資産の譲渡・発行と譲渡の同時指定は無効（v9 と同じ）。注文（delisted・non-reassignable）、send1・enhanced send・mpma（non-reassignable）、dispenser（`is_vendable`）、sweep（フラグの引き継ぎ）。DB は `0012.monaparty_asset_flags.sql`（issuances の 4 列、assets.asset_group、assetgroups）。`assets` には有効な発行だけを入れる（v9 と同じ）。テストは `monaparty/tests/`
 
 - dispenser の validate を常に行う（`dispenser_parsing_validation` を 0。v9 は parse で常に validate。凍結のままだと mainchainrate が MAX_INT を超える dispenser〔mainnet 2,448,833〕で DB への書き込みが失敗して停止する）
+- dispenser のメッセージは v9 の形だけ（Monaparty 独自の門 `dispenser_extended_formats`、凍結）: ちょうど 33 バイト（末尾に action・oracle のアドレスがあれば unpack できない）、状態は 0・10 だけ（1〔空アドレスに開く〕・11 などは無効）、有効化前の compose は拒否、compose の `open_address`・`oracle_address` は拒否。v11 のままだと、末尾に 21 バイトを足した開設で oracle 付きの dispenser ができ（`is_dispensable` が oracle の価格を引いて停止しうる）、末尾付きの閉鎖も有効になっていた。テストは `monaparty/tests/test_dispenser_v9.py`
+- dispense の候補にする出力: segwit・マルチシグの出力は `p2sh_dispensers_support`（= v9 の `hotfix_dispensers_with_non_p2pkh`）から（Rust の `parse_vout`。testnet 968,157）
 - dispense の順序（同じアドレスの dispenser は作成順。`messages/dispense.py`）、Python の `"BTC"`／`"XCP"` の直書き（sweep の手数料、BTC の売り注文の期限切れ、API）
 - API v2: `assets_info` に listed・reassignable・vendable・fungible・asset_group（State DB マイグレーション 0017）、`/v2/assetgroups` 系のルート。発行の compose は v9 の形式でフラグと NFT（`fungible=false`）を指定できる。凍結機能（fairminter・fairmint・attach・detach・move・pool）と taproot エンコードの compose は拒否、dispense はデータなしの支払い。**bet は台帳では v9 と同じく有効だが、mainnet では compose を拒否**（`api/composer.py` の `MONAPARTY_MAINNET_DISABLED_MESSAGES`。テストネットでは作れる）
 
@@ -49,8 +51,7 @@
 
 ## まだのもの（主なもの）
 
-- dispenser の v9 との差の見直し（v11 は状態 1 を受け付けるなど）
 - counterblock からの移行（不要な API の廃止、集計の API の扱い、移行マニュアル）。UTXO の取得元（Electrs 相当）
 - 凍結した upstream の項目のうち、無効の側の挙動が v9 と同じかの確認（v11 での再生で照合）
 - upstream のテスト一式は Bitcoin のデータを前提にしており、そのままでは通らない（Monaparty 用に作り直す）
-- regtest での起動確認、mainnet・testnet の全ブロック照合
+- regtest での凍結機能の確認（mainnet・testnet の全ブロック照合は 2026-12-06 に合格）

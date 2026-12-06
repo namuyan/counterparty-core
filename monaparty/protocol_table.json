@@ -276,6 +276,12 @@
       "testnet": 1120000,
       "source": "v9-equivalent",
       "note": "v9 は mpma_validationfix_2323232 以後にサブアセット名を解決する（v11 では compose 側の分岐）"
+    },
+    "dispenser_extended_formats": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "monaparty-gate",
+      "note": "Monaparty 独自の門。無効の間は v9 の dispenser の形式だけを受け付ける（メッセージはちょうど 33 バイト、状態は 0・10 だけ）。upstream の拡張（状態 1 の空アドレス、末尾の action・oracle アドレス）を有効にするときは、oracle_dispensers・dispenser_origin_permission_extended と合わせてこれも有効にする"
     }
   }
 }
