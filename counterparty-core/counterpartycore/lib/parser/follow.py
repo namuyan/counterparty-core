@@ -26,6 +26,8 @@ logger = logging.getLogger(config.LOGGER_NAME)
 
 MEMPOOL_BLOCK_MAX_SIZE = 100
 ZMQ_TIMEOUT = 3000
+# Monaparty: idle wait of the watcher loop when the mempool is not followed.
+NO_MEMPOOL_IDLE_SLEEP = 0.1
 
 NOTIFICATION_TYPES = ["pubrawtx", "pubhashtx", "pubsequence", "pubrawblock"]
 
@@ -438,8 +440,13 @@ class BlockchainWatcher:
                                 )
                         late_since = None
 
-                # Yield control to the event loop to allow other tasks to run
-                await asyncio.sleep(0)
+                # Yield control to the event loop to allow other tasks to run.
+                # Monaparty: with the mempool off (always, on Monacoin Core
+                # v0.20.4 without `pubsequence`) nothing above blocks -- the
+                # blocking `sequence` receive is skipped and `rawblock` uses
+                # NOBLOCK -- so the loop spun at 100% CPU between block checks.
+                # Wait a little instead; rawblock messages queue in ZMQ meanwhile.
+                await asyncio.sleep(NO_MEMPOOL_IDLE_SLEEP if config.NO_MEMPOOL else 0)
             except asyncio.CancelledError:
                 logger.debug("BlockchainWatcher.handle() was cancelled.")
                 break  # Exit the loop if the task is cancelled
