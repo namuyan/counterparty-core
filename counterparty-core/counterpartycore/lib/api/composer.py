@@ -1215,10 +1215,17 @@ MONAPARTY_FROZEN_MESSAGES = {
 }
 
 
+# Monaparty: messages that stay valid in consensus (as in v9) but that users
+# cannot compose on mainnet. They can still be composed on the test networks.
+MONAPARTY_MAINNET_DISABLED_MESSAGES = {"bet"}
+
+
 def check_message_enabled(name):
     change = MONAPARTY_FROZEN_MESSAGES.get(name)
     if change is not None and not protocol.enabled(change):
         raise exceptions.ComposeError(f"{name} is not available on {config.XCP_NAME}")
+    if name in MONAPARTY_MAINNET_DISABLED_MESSAGES and not protocol.is_test_network():
+        raise exceptions.ComposeError(f"{name} is disabled on {config.XCP_NAME} mainnet")
 
 
 def compose_data(db, name, params, accept_missing_params=False, skip_validation=False):

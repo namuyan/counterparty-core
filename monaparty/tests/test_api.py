@@ -152,3 +152,16 @@ def test_state_db_asset_columns(db):  # noqa: F811
     )
     assert statetables.has_monaparty_asset_columns(state_db)
     state_db.close()
+
+
+def test_bet_compose_disabled_on_mainnet(db):  # noqa: F811
+    CurrentState().set_current_block_index(NFT, skip_lock_time=True)
+    with pytest.raises(exceptions.ComposeError, match="disabled"):
+        composer.compose_data(db, "bet", {})
+    # still composable on the test networks (the parameters are checked next)
+    config.REGTEST = True
+    try:
+        with pytest.raises(exceptions.ComposeError, match="missing parameters"):
+            composer.compose_data(db, "bet", {})
+    finally:
+        config.REGTEST = False

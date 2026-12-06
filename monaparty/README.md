@@ -35,12 +35,21 @@
 - `assets` の初期行（asset_id 0 / 1）を MONA / XMP に（`lib/ledger/migrations/0001.initial_migration.sql`）。SQL に直書きの `'BTC'`／`'XCP'`（supplies、API のビュー、compact_hash_schema）も同様
 - 資産フラグ（XMPIP-0003〜0006・0020）: 発行の形式を `>QQB?If`／`>QQBB` にして flags を展開（形式 1 の `>QQ?` は v9 と同じく bool）。有効化前の非 listed・非 reassignable・NFT は無効、再発行でフラグは変えられない、NFT と assetgroups、手数料（NFT、`fee_revision_2021_1q` の 100 倍）、存在しない資産の譲渡・発行と譲渡の同時指定は無効（v9 と同じ）。注文（delisted・non-reassignable）、send1・enhanced send・mpma（non-reassignable）、dispenser（`is_vendable`）、sweep（フラグの引き継ぎ）。DB は `0012.monaparty_asset_flags.sql`（issuances の 4 列、assets.asset_group、assetgroups）。`assets` には有効な発行だけを入れる（v9 と同じ）。テストは `monaparty/tests/`
 
+- dispense の順序（同じアドレスの dispenser は作成順。`messages/dispense.py`）、Python の `"BTC"`／`"XCP"` の直書き（sweep の手数料、BTC の売り注文の期限切れ、API）
+- API v2: `assets_info` に listed・reassignable・vendable・fungible・asset_group（State DB マイグレーション 0017）、`/v2/assetgroups` 系のルート。発行の compose は v9 の形式でフラグと NFT（`fungible=false`）を指定できる。凍結機能（fairminter・fairmint・attach・detach・move・pool）と taproot エンコードの compose は拒否、dispense はデータなしの支払い。**bet は台帳では v9 と同じく有効だが、mainnet では compose を拒否**（`api/composer.py` の `MONAPARTY_MAINNET_DISABLED_MESSAGES`。テストネットでは作れる）
+
+## 本番リリースの前に整理するコード
+
+開発中は DB を変えるたびにマイグレーションを足して、既存の DB を作り直さずに済むようにしている。本番リリースの前に、次をまとめて初期のスキーマに入れ（または一つにまとめ）、ここから消す。
+
+- Ledger DB: `lib/ledger/migrations/0012.monaparty_asset_flags.sql`
+- State DB: `lib/api/migrations/0017.add_monaparty_asset_columns.py`、`api/dbbuilder.py` の `MIGRATIONS_AFTER_ROLLBACK` の 0017、`api/statetables.py` の `has_monaparty_asset_columns()` による分岐（列が無い間は埋めない）
+- 以後に足すマイグレーションも同じ扱い（ここに追記する）
+
 ## まだのもの（主なもの）
 
-- compose でフラグを指定できるようにする（今は常に既定値）。API（State DB の集計）にフラグと assetgroup を出す
 - dispenser の v9 との差の見直し（v11 は状態 1 を受け付けるなど）
-- Python 側の資産名の直書き（`"BTC"`／`"XCP"`）を `config.BTC`／`config.XCP` に
-- 発行手数料の改定（`fee_revision_2021_1q`）と Monaparty だけの検証
+- counterblock からの移行（不要な API の廃止、集計の API の扱い、移行マニュアル）。UTXO の取得元（Electrs 相当）
 - 凍結した upstream の項目のうち、無効の側の挙動が v9 と同じかの確認（v11 での再生で照合）
 - upstream のテスト一式は Bitcoin のデータを前提にしており、そのままでは通らない（Monaparty 用に作り直す）
 - regtest での起動確認、mainnet・testnet の全ブロック照合
