@@ -386,3 +386,31 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Config {
         })
     }
 }
+
+#[cfg(test)]
+impl Config {
+    /// Monaparty: a Config with the generated heights of `network`, for unit tests
+    /// that exercise height-gated parsing (no RPC or DB is touched).
+    pub fn for_test(network: Network) -> Self {
+        Config {
+            rpc_address: String::new(),
+            rpc_user: String::new(),
+            rpc_password: String::new(),
+            rpc_api_key: None,
+            log_file: String::new(),
+            log_level: LogLevel(LevelFilter::OFF),
+            db_dir: String::new(),
+            consume_blocks: false,
+            start_height: None,
+            mode: Mode::Indexer,
+            prefix: b"CNTRPRTY".to_vec(),
+            address_version: vec![111],
+            p2sh_address_version: vec![117],
+            heights: Heights::new(network.clone()),
+            network,
+            json_format: false,
+            only_write_in_reorg_window: false,
+            enable_all_protocol_changes: false,
+        }
+    }
+}

@@ -394,12 +394,22 @@ fn parse_vout(
                 .chain(pub_key_hashes.into_iter().chain([pub_key_hashes_n_s]))
                 .collect::<Vec<_>>()
                 .join("_");
-            return Ok((
-                ParseOutput::Destination(destination.clone()),
-                Some(PotentialDispenser {
-                    destination: Some(destination),
+            // Monaparty: as for segwit outputs below, v9 ignores multisig outputs
+            // as dispense destinations before `hotfix_dispensers_with_non_p2pkh`.
+            let potential_dispenser = if config.p2sh_dispensers_supported(height) {
+                PotentialDispenser {
+                    destination: Some(destination.clone()),
                     value: Some(value),
-                }),
+                }
+            } else {
+                PotentialDispenser {
+                    destination: None,
+                    value: None,
+                }
+            };
+            return Ok((
+                ParseOutput::Destination(destination),
+                Some(potential_dispenser),
             ));
         }
     } else if is_p2sh && config.p2sh_address_supported(height) {
@@ -454,7 +464,12 @@ fn parse_vout(
             destination: None,
             value: None,
         });
-        if config.correct_segwit_txids_enabled(height) {
+        // Monaparty: v9 (`blocks.py` `_get_swap_tx`) counts non-P2PKH outputs as
+        // dispense destinations only from `hotfix_dispensers_with_non_p2pkh`
+        // (= `p2sh_dispensers` here). `correct_segwit_txids` is 0 on Monaparty, so
+        // without this gate segwit outputs between `segwit_support` and the hotfix
+        // (testnet 960,000-974,999) would trigger dispenses v9 never made.
+        if config.correct_segwit_txids_enabled(height) && config.p2sh_dispensers_supported(height) {
             potential_dispenser = Some(PotentialDispenser {
                 destination: Some(destination.clone()),
                 value: Some(value),
@@ -1314,6 +1329,53 @@ mod tests {
     };
 
     use super::*;
+
+    // Monaparty: v9 counts non-P2PKH outputs as dispense destinations only from
+    // `hotfix_dispensers_with_non_p2pkh` (testnet 975,000). Testnet block 968,157
+    // (tx 29f2d5f6...) paid a P2WPKH dispenser that v9 ignored.
+    fn monaparty_dispenser_slot(script: ScriptBuf, height: u32) -> Option<PotentialDispenser> {
+        let config = Config::for_test(crate::indexer::config::Network::Testnet4);
+        let vout = TxOut {
+            value: Amount::from_sat(10_000_000),
+            script_pubkey: script,
+        };
+        let (_, slot) = parse_vout(&config, vec![1u8; 32], height, "t".into(), 0, &vout).unwrap();
+        slot
+    }
+
+    #[test]
+    fn test_monaparty_p2wpkh_dispenser_gated_by_hotfix_height() {
+        let mut script = vec![0x00, 0x14];
+        script.extend([0x6eu8; 20]);
+        let before = monaparty_dispenser_slot(ScriptBuf::from(script.clone()), 974_999).unwrap();
+        assert!(before.destination.is_none());
+        let after = monaparty_dispenser_slot(ScriptBuf::from(script), 975_000).unwrap();
+        assert!(after.destination.unwrap().starts_with("tmona1q"));
+        assert_eq!(after.value, Some(10_000_000));
+    }
+
+    #[test]
+    fn test_monaparty_p2pkh_dispenser_not_gated() {
+        let mut script = vec![0x76, 0xa9, 0x14];
+        script.extend([0x11u8; 20]);
+        script.extend([0x88, 0xac]);
+        let slot = monaparty_dispenser_slot(ScriptBuf::from(script), 960_000).unwrap();
+        assert!(slot.destination.unwrap().starts_with('m'));
+    }
+
+    #[test]
+    fn test_monaparty_multisig_dispenser_gated_by_hotfix_height() {
+        // 1-of-2 bare multisig with two compressed public keys (no Counterparty data).
+        let mut script = vec![0x51, 0x21, 0x02];
+        script.extend([0x22u8; 32]);
+        script.extend([0x21, 0x03]);
+        script.extend([0x33u8; 32]);
+        script.extend([0x52, 0xae]);
+        let before = monaparty_dispenser_slot(ScriptBuf::from(script.clone()), 974_999).unwrap();
+        assert!(before.destination.is_none());
+        let after = monaparty_dispenser_slot(ScriptBuf::from(script), 975_000).unwrap();
+        assert!(after.destination.unwrap().starts_with("1_"));
+    }
 
     #[test]
     fn test_get_entries() {
