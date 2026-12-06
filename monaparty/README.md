@@ -35,6 +35,7 @@
 - `assets` の初期行（asset_id 0 / 1）を MONA / XMP に（`lib/ledger/migrations/0001.initial_migration.sql`）。SQL に直書きの `'BTC'`／`'XCP'`（supplies、API のビュー、compact_hash_schema）も同様
 - 資産フラグ（XMPIP-0003〜0006・0020）: 発行の形式を `>QQB?If`／`>QQBB` にして flags を展開（形式 1 の `>QQ?` は v9 と同じく bool）。有効化前の非 listed・非 reassignable・NFT は無効、再発行でフラグは変えられない、NFT と assetgroups、手数料（NFT、`fee_revision_2021_1q` の 100 倍）、存在しない資産の譲渡・発行と譲渡の同時指定は無効（v9 と同じ）。注文（delisted・non-reassignable）、send1・enhanced send・mpma（non-reassignable）、dispenser（`is_vendable`）、sweep（フラグの引き継ぎ）。DB は `0012.monaparty_asset_flags.sql`（issuances の 4 列、assets.asset_group、assetgroups）。`assets` には有効な発行だけを入れる（v9 と同じ）。テストは `monaparty/tests/`
 
+- dispenser の validate を常に行う（`dispenser_parsing_validation` を 0。v9 は parse で常に validate。凍結のままだと mainchainrate が MAX_INT を超える dispenser〔mainnet 2,448,833〕で DB への書き込みが失敗して停止する）
 - dispense の順序（同じアドレスの dispenser は作成順。`messages/dispense.py`）、Python の `"BTC"`／`"XCP"` の直書き（sweep の手数料、BTC の売り注文の期限切れ、API）
 - API v2: `assets_info` に listed・reassignable・vendable・fungible・asset_group（State DB マイグレーション 0017）、`/v2/assetgroups` 系のルート。発行の compose は v9 の形式でフラグと NFT（`fungible=false`）を指定できる。凍結機能（fairminter・fairmint・attach・detach・move・pool）と taproot エンコードの compose は拒否、dispense はデータなしの支払い。**bet は台帳では v9 と同じく有効だが、mainnet では compose を拒否**（`api/composer.py` の `MONAPARTY_MAINNET_DISABLED_MESSAGES`。テストネットでは作れる）
 

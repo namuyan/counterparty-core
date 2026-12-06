@@ -253,6 +253,12 @@
       "source": "v9-equivalent",
       "note": "v9 は高さの条件なしで dispenser の預け分を配当の保有者に含める"
     },
+    "dispenser_parsing_validation": {
+      "mainnet": 0,
+      "testnet": 0,
+      "source": "v9-equivalent",
+      "note": "v9 の dispenser.parse は常に validate を呼ぶ（integer overflow・vendable・残高・既存 dispenser との不一致）。凍結すると mainnet 2,448,833 の tx 0cec9bf0…（mainchainrate 10^19）で int too big to convert"
+    },
     "correct_segwit_txids": {
       "mainnet": 0,
       "testnet": 0,
