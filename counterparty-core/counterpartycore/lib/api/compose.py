@@ -344,7 +344,7 @@ def compose_destroy(db, address: str, asset: str, quantity: int, tag: str, **con
     :param address: The address that will be sending the asset to be destroyed (e.g. $ADDRESS_1)
     :param asset: The asset to be destroyed (e.g. XMP)
     :param quantity: The quantity of the asset to be destroyed (in satoshis, hence integer) (e.g. 1000)
-    :param tag: A tag for the destruction (e.g. "bugs!")
+    :param tag: A tag for the destruction; Monaparty: up to 8 bytes as hex (e.g. "00ff")
     """
     params = {"source": address, "asset": asset, "quantity": quantity, "tag": tag}
     return composer.compose_transaction(db, "destroy", params, construct_params)
@@ -1149,7 +1149,9 @@ def unpack(db, datahex: str, block_index: int = None):
         # Destroy
         elif message_type_id == messages.destroy.ID:
             message_type_name = "destroy"
-            message_data = messages.destroy.unpack(db, message, return_dict=True)
+            message_data = messages.destroy.unpack(
+                db, message, return_dict=True, block_index=block_index
+            )
         # Dispenser
         elif message_type_id == messages.dispenser.ID:
             message_type_name = "dispenser"

@@ -1411,5 +1411,32 @@
         "testnet3_block_index": 99999999,
         "testnet4_block_index": 99999999,
         "signet_block_index": 99999999
+    },
+    "destroy_variable_tag": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
+    },
+    "mpma_memo_utf8_required": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
+    },
+    "sighash_flag_check": {
+        "minimum_version_major": 0,
+        "minimum_version_minor": 0,
+        "minimum_version_revision": 0,
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
     }
 }

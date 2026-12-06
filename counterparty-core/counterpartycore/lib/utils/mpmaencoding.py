@@ -218,7 +218,7 @@ def _decode_decode_lut(data, block_index=None):
     return address_list, lut_nbits, data[p:]
 
 
-def _decode_decode_send_list(stream, nbits, lut):
+def _decode_decode_send_list(stream, nbits, lut, block_index=None):
     asset_id = stream.read("uintbe:64")
 
     if nbits > 0:
@@ -237,7 +237,7 @@ def _decode_decode_send_list(stream, nbits, lut):
         addr = lut[idx]
         amount = stream.read("uintbe:64")
 
-        memo, is_hex = _decode_memo(stream)
+        memo, is_hex = _decode_memo(stream, block_index=block_index)
         if memo is not None:
             send_list.append((addr, amount, memo, is_hex))
         else:
@@ -246,18 +246,18 @@ def _decode_decode_send_list(stream, nbits, lut):
     return asset, send_list
 
 
-def _decode_decode_sends(stream, nbits, lut):
+def _decode_decode_sends(stream, nbits, lut, block_index=None):
     # stream = ConstBitStream(data)
     sends = {}
 
     while stream.read("bool"):
-        asset, send_list = _decode_decode_send_list(stream, nbits, lut)
+        asset, send_list = _decode_decode_send_list(stream, nbits, lut, block_index=block_index)
         sends[asset] = send_list
 
     return sends
 
 
-def _decode_memo(stream):
+def _decode_memo(stream, block_index=None):
     if stream.read("bool"):
         is_hex = stream.read("bool")
         mlen = stream.read("uint:6")
@@ -265,7 +265,13 @@ def _decode_memo(stream):
 
         if not is_hex:
             # is an utf8 string
-            data = data.decode("utf-8")
+            try:
+                data = data.decode("utf-8")
+            except UnicodeDecodeError:
+                # Monaparty v9 never decodes the memo: a non-UTF-8 string memo
+                # leaves the send valid, with the raw bytes as its memo.
+                if protocol.enabled("mpma_memo_utf8_required", block_index=block_index):
+                    raise
 
         return data, is_hex
 
@@ -275,8 +281,8 @@ def _decode_memo(stream):
 def _decode_mpma_send_decode(data, block_index=None):
     lut, nbits, remain = _decode_decode_lut(data, block_index=block_index)
     stream = ConstBitStream(remain)
-    memo, is_hex = _decode_memo(stream)
-    sends = _decode_decode_sends(stream, nbits, lut)
+    memo, is_hex = _decode_memo(stream, block_index=block_index)
+    sends = _decode_decode_sends(stream, nbits, lut, block_index=block_index)
     if memo is not None:
         for send_list in sends.values():
             for idx, send in enumerate(send_list):

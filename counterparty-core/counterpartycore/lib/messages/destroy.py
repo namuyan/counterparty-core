@@ -4,7 +4,7 @@ import logging
 import struct
 
 from counterpartycore.lib import config, exceptions, ledger
-from counterpartycore.lib.parser import messagetype
+from counterpartycore.lib.parser import messagetype, protocol
 from counterpartycore.lib.utils import address
 
 logger = logging.getLogger(config.LOGGER_NAME)
@@ -14,10 +14,25 @@ LENGTH = 8 + 8
 MAX_TAG_LENGTH = 34
 ID = 110
 
+# Monaparty v9: ``>QQ8s``, exactly 24 bytes; the tag is 8 raw bytes given as hex.
+V9_TAG_LENGTH = 8
+V9_LENGTH = LENGTH + V9_TAG_LENGTH
+
 
 def pack(db, asset, quantity, tag):
     data = messagetype.pack(ID)
-    if isinstance(tag, str):
+    if not protocol.enabled("destroy_variable_tag"):
+        if isinstance(tag, str):
+            try:
+                tag = bytes.fromhex(tag)
+            except ValueError as e:
+                raise exceptions.ComposeError("tag is not a hexadecimal format") from e
+        elif not isinstance(tag, bytes):
+            tag = b""
+        if len(tag) > V9_TAG_LENGTH:
+            raise exceptions.ComposeError("tag is too long")
+        tag = tag.ljust(V9_TAG_LENGTH, b"\x00")
+    elif isinstance(tag, str):
         tag = bytes(tag.encode("utf8"))[0:MAX_TAG_LENGTH]
     elif isinstance(tag, bytes):
         tag = tag[0:MAX_TAG_LENGTH]
@@ -33,8 +48,13 @@ def pack(db, asset, quantity, tag):
     return data
 
 
-def unpack(db, message, return_dict=False):
+def unpack(db, message, return_dict=False, block_index=None):
     try:
+        if (
+            not protocol.enabled("destroy_variable_tag", block_index=block_index)
+            and len(message) != V9_LENGTH
+        ):
+            raise struct.error(f"destroy message must be {V9_LENGTH} bytes")
         asset_id, quantity = struct.unpack(FORMAT, message[0:16])
         tag = message[16:]
         asset = ledger.issuances.get_asset_name(db, asset_id)
@@ -97,7 +117,7 @@ def parse(db, tx, message):
     asset, quantity, tag = None, None, None
 
     try:
-        asset, quantity, tag = unpack(db, message)
+        asset, quantity, tag = unpack(db, message, block_index=tx["block_index"])
         validate(db, tx["source"], tx["destination"], asset, quantity)
         ledger.events.debit(
             db, tx["source"], asset, quantity, tx["tx_index"], "destroy", tx["tx_hash"]

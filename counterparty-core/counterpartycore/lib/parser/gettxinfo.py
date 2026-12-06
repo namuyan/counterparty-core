@@ -222,7 +222,10 @@ SIGHASH_FLAG_TRANSACTION_WHITELIST = [
 ]
 
 
-def check_signatures_sighash_flag(decoded_tx):
+def check_signatures_sighash_flag(decoded_tx, block_index=None):
+    # Monaparty v9 never checks the SIGHASH flag (frozen `sighash_flag_check`).
+    if not protocol.enabled("sighash_flag_check", block_index=block_index):
+        return
     if decoded_tx["tx_id"] in SIGHASH_FLAG_TRANSACTION_WHITELIST:
         return
 
@@ -555,7 +558,7 @@ def get_tx_info_new(db, decoded_tx, block_index, p2sh_is_segwit=False, composing
     #   if we haven't found them yet
     if p2sh_encoding_source is None:
         if not composing:
-            check_signatures_sighash_flag(decoded_tx)
+            check_signatures_sighash_flag(decoded_tx, block_index)
         sources, outputs_value = get_transaction_sources(decoded_tx, block_index, composing)
         if not fee_added:
             fee += outputs_value

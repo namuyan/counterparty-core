@@ -282,6 +282,24 @@
       "testnet": 99999999,
       "source": "monaparty-gate",
       "note": "Monaparty 独自の門。無効の間は v9 の dispenser の形式だけを受け付ける（メッセージはちょうど 33 バイト、状態は 0・10 だけ）。upstream の拡張（状態 1 の空アドレス、末尾の action・oracle アドレス）を有効にするときは、oracle_dispensers・dispenser_origin_permission_extended と合わせてこれも有効にする"
+    },
+    "destroy_variable_tag": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "monaparty-gate",
+      "note": "Monaparty 独自の門。無効の間は v9 と同じく destroy のメッセージはちょうど 24 バイト（>QQ8s、tag は 8 バイト固定）。upstream は 16 バイト以上の可変長 tag"
+    },
+    "mpma_memo_utf8_required": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "monaparty-gate",
+      "note": "Monaparty 独自の門。無効の間は v9 と同じく mpma の文字列メモが UTF-8 でなくても有効（バイト列のまま）。upstream は UTF-8 として読めないと mpma 全体が無効"
+    },
+    "sighash_flag_check": {
+      "mainnet": 99999999,
+      "testnet": 99999999,
+      "source": "monaparty-gate",
+      "note": "Monaparty 独自の門。無効の間は v9 と同じく最初の入力の SIGHASH フラグを検査しない。upstream は SIGHASH_ALL／ALL|ANYONECANPAY 以外や読み取れない署名の tx を Counterparty の tx と見なさない（dispense の支払いも）"
     }
   }
 }
