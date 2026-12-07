@@ -75,7 +75,7 @@ def validate_compose(db, source, destination, quantity):
                     )
                 elif must_give == 0:
                     dispenser_problems.append(
-                        f"not enough BTC to trigger dispenser for {dispenser['asset']}"
+                        f"not enough {config.BTC} to trigger dispenser for {dispenser['asset']}"
                     )
             except exceptions.NoPriceError as e:
                 dispenser_problems.append(str(e))

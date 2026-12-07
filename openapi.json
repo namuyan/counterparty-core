@@ -13205,7 +13205,7 @@
                         "name": "wager_quantity",
                         "in": "query",
                         "required": true,
-                        "description": "The quantities of XCP to wager (in satoshis, hence integer)",
+                        "description": "The quantities of XMP to wager (in satoshis, hence integer)",
                         "schema": {
                             "type": "integer"
                         },
@@ -13215,7 +13215,7 @@
                         "name": "counterwager_quantity",
                         "in": "query",
                         "required": true,
-                        "description": "The minimum quantities of XCP to be wagered against, for the bets to match (in satoshis, hence integer)",
+                        "description": "The minimum quantities of XMP to be wagered against, for the bets to match (in satoshis, hence integer)",
                         "schema": {
                             "type": "integer"
                         },
@@ -13843,7 +13843,7 @@
             "get": {
                 "operationId": "compose_btcpay",
                 "summary": "Compose BTCPay",
-                "description": "Composes a transaction to pay for a BTC order match.",
+                "description": "Composes a transaction to pay for a MONA order match.",
                 "tags": [
                     "Compose"
                 ],
@@ -14124,7 +14124,7 @@
             "get": {
                 "operationId": "compose_burn",
                 "summary": "Compose Burn",
-                "description": "Composes a transaction to burn a given quantity of BTC for XCP (on mainnet, possible between blocks 278310 and 283810; on testnet it is still available).",
+                "description": "Composes a transaction to burn a given quantity of MONA for XMP (on mainnet, possible between blocks 1166000 and 1179440; on testnet it is still available).",
                 "tags": [
                     "Compose"
                 ],
@@ -14133,7 +14133,7 @@
                         "name": "address",
                         "in": "path",
                         "required": true,
-                        "description": "The address with the BTC to burn",
+                        "description": "The address with the MONA to burn",
                         "schema": {
                             "type": "string"
                         },
@@ -14143,7 +14143,7 @@
                         "name": "quantity",
                         "in": "query",
                         "required": true,
-                        "description": "The quantities of BTC to burn (in satoshis, hence integer) (1 BTC maximum burn per address)",
+                        "description": "The quantities of MONA to burn (in satoshis, hence integer) (1 MONA maximum burn per address)",
                         "schema": {
                             "type": "integer"
                         },
@@ -14153,7 +14153,7 @@
                         "name": "overburn",
                         "in": "query",
                         "required": false,
-                        "description": "Whether to allow the burn to exceed 1 BTC for the address",
+                        "description": "Whether to allow the burn to exceed 1 MONA for the address",
                         "schema": {
                             "type": "boolean",
                             "default": false
@@ -14736,7 +14736,7 @@
                         "name": "tag",
                         "in": "query",
                         "required": true,
-                        "description": "A tag for the destruction",
+                        "description": "A tag for the destruction; Monaparty: up to 8 bytes as hex",
                         "schema": {
                             "type": "string"
                         },
@@ -15009,7 +15009,7 @@
             "get": {
                 "operationId": "compose_dispenser",
                 "summary": "Compose Dispenser",
-                "description": "Composes a transaction to opens or closes a dispenser for a given asset at a given rate of main chain asset (BTC). Escrowed quantity on open must be equal or greater than give_quantity. It is suggested that you escrow multiples of give_quantity to ease dispenser operation.",
+                "description": "Composes a transaction to opens or closes a dispenser for a given asset at a given rate of main chain asset (MONA). Escrowed quantity on open must be equal or greater than give_quantity. It is suggested that you escrow multiples of give_quantity to ease dispenser operation.",
                 "tags": [
                     "Compose"
                 ],
@@ -15058,7 +15058,7 @@
                         "name": "mainchainrate",
                         "in": "query",
                         "required": true,
-                        "description": "The quantity of the main chain asset (BTC) per dispensed portion (in satoshis, hence integer)",
+                        "description": "The quantity of the main chain asset (MONA) per dispensed portion (in satoshis, hence integer)",
                         "schema": {
                             "type": "integer"
                         },
@@ -15068,7 +15068,7 @@
                         "name": "status",
                         "in": "query",
                         "required": true,
-                        "description": "The state of the dispenser. 0 for open, 1 for open using open_address, 10 for closed",
+                        "description": "The state of the dispenser. 0 for open (or refill), 10 for closed; Monaparty does not support 1 (open using open_address)",
                         "schema": {
                             "type": "integer"
                         },
@@ -15078,7 +15078,7 @@
                         "name": "open_address",
                         "in": "query",
                         "required": false,
-                        "description": "The address that you would like to open the dispenser on; MUST be equal to `address` from block 866000 onwards",
+                        "description": "Not supported by Monaparty; must be omitted",
                         "schema": {
                             "type": "string"
                         }
@@ -15087,7 +15087,7 @@
                         "name": "oracle_address",
                         "in": "query",
                         "required": false,
-                        "description": "The address that you would like to use as a price oracle for this dispenser",
+                        "description": "Not supported by Monaparty; must be omitted",
                         "schema": {
                             "type": "string"
                         }
@@ -15729,7 +15729,7 @@
             "get": {
                 "operationId": "compose_issuance",
                 "summary": "Compose Issuance",
-                "description": "Composes a transaction to Issue a new asset, issue more of an existing asset, lock an asset, reset existing supply, or transfer the ownership of an asset.",
+                "description": "Composes a transaction to Issue a new asset, issue more of an existing asset, lock an asset, or transfer the ownership of an asset.",
                 "tags": [
                     "Compose"
                 ],
@@ -15788,7 +15788,7 @@
                         "name": "lock",
                         "in": "query",
                         "required": false,
-                        "description": "Whether this issuance should lock supply of this asset forever",
+                        "description": "Whether this issuance should lock supply of this asset forever (Monaparty: sent as the description `LOCK`, so no other description can be given)",
                         "schema": {
                             "type": "boolean",
                             "default": false
@@ -15798,7 +15798,7 @@
                         "name": "reset",
                         "in": "query",
                         "required": false,
-                        "description": "Wether this issuance should reset any existing supply",
+                        "description": "Not supported on Monaparty",
                         "schema": {
                             "type": "boolean",
                             "default": false
@@ -15817,7 +15817,7 @@
                         "name": "mime_type",
                         "in": "query",
                         "required": false,
-                        "description": "The MIME type of the description. For binary MIME type, the `description` must be in hexadecimal format (default: text/plain).",
+                        "description": "Not supported on Monaparty (text/plain only)",
                         "schema": {
                             "type": "string",
                             "default": ""
@@ -16525,7 +16525,7 @@
                         "name": "fee_required",
                         "in": "query",
                         "required": true,
-                        "description": "The miners\u2019 fee required to be paid by orders for them to match this one; in BTC; required only if buying BTC (may be zero, though)",
+                        "description": "The miners\u2019 fee required to be paid by orders for them to match this one; in MONA; required only if buying MONA (may be zero, though)",
                         "schema": {
                             "type": "integer"
                         },
@@ -16879,7 +16879,7 @@
                         "name": "use_enhanced_send",
                         "in": "query",
                         "required": false,
-                        "description": "If this is false, the construct a legacy transaction sending bitcoin dust",
+                        "description": "If this is false, the construct a legacy transaction sending MONA dust",
                         "schema": {
                             "type": "boolean",
                             "default": true
@@ -17504,7 +17504,7 @@
             "get": {
                 "operationId": "compose_dispense",
                 "summary": "Compose Dispense",
-                "description": "Composes a transaction to send BTC to a dispenser.",
+                "description": "Composes a transaction to send MONA to a dispenser.",
                 "tags": [
                     "Compose"
                 ],
@@ -17513,7 +17513,7 @@
                         "name": "address",
                         "in": "path",
                         "required": true,
-                        "description": "The address that will be sending (must have the necessary quantity of BTC)",
+                        "description": "The address that will be sending (must have the necessary quantity of MONA)",
                         "schema": {
                             "type": "string"
                         },
@@ -17533,7 +17533,7 @@
                         "name": "quantity",
                         "in": "query",
                         "required": true,
-                        "description": "The quantity of BTC to send (in satoshis, hence integer)",
+                        "description": "The quantity of MONA to send (in satoshis, hence integer)",
                         "schema": {
                             "type": "integer"
                         },
@@ -17836,7 +17836,7 @@
                         "name": "lot_price",
                         "in": "query",
                         "required": false,
-                        "description": "Formerly `price`. The price in XCP of the asset to issue",
+                        "description": "Formerly `price`. The price in XMP of the asset to issue",
                         "schema": {
                             "type": "integer",
                             "default": 0
@@ -18007,7 +18007,7 @@
                         "name": "pool_quantity",
                         "in": "query",
                         "required": false,
-                        "description": "Amount of asset reserved for the AMM pool; paired with all raised XCP at soft cap resolution to create a TOKEN/XCP pool (LP tokens are permanently locked)",
+                        "description": "Amount of asset reserved for the AMM pool; paired with all raised XMP at soft cap resolution to create a TOKEN/XMP pool (LP tokens are permanently locked)",
                         "schema": {
                             "type": "integer",
                             "default": 0
@@ -19000,7 +19000,7 @@
             "get": {
                 "operationId": "get_pool_deposit_estimate_xcp_fee",
                 "summary": "Get Pool Deposit Estimate Xcp Fee",
-                "description": "Returns the estimated XCP fee for a pool deposit transaction.",
+                "description": "Returns the estimated XMP fee for a pool deposit transaction.",
                 "tags": [
                     "Compose"
                 ],
@@ -19387,7 +19387,7 @@
             "get": {
                 "operationId": "get_pool_withdraw_estimate_xcp_fee",
                 "summary": "Get Pool Withdraw Estimate Xcp Fee",
-                "description": "Returns the estimated XCP fee for a pool withdrawal transaction.",
+                "description": "Returns the estimated XMP fee for a pool withdrawal transaction.",
                 "tags": [
                     "Compose"
                 ],
@@ -24834,7 +24834,7 @@
             "get": {
                 "operationId": "get_btcpays_by_order",
                 "summary": "Get BTCPays By Order",
-                "description": "Returns the BTC pays of an order",
+                "description": "Returns the MONA pays of an order",
                 "tags": [
                     "Orders"
                 ],

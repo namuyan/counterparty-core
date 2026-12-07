@@ -629,7 +629,7 @@ def match(db, tx):
             }
             ledger.events.insert_record(db, "bet_matches", bindings, "BET_MATCH")
             logger.info(
-                "Bet Match: tx0_index=%(tx0_index)s, forward=%(forward_quantity)s XCP, backward=%(backward_quantity)s XCP, feed=%(feed_address)s",
+                f"Bet Match: tx0_index=%(tx0_index)s, forward=%(forward_quantity)s {config.XCP}, backward=%(backward_quantity)s {config.XCP}, feed=%(feed_address)s",
                 bindings,
             )
 

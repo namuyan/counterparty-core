@@ -90,7 +90,7 @@ def validate(
         xcp_total_price = int(math.ceil(xcp_total_price))
         balance = ledger.balances.get_balance(db, source, config.XCP)
         if balance < xcp_total_price:
-            problems.append("insufficient XCP balance")
+            problems.append(f"insufficient {config.XCP} balance")
     else:
         if protocol.enabled("fairmint_pool", block_index=block_index) and quantity > 0:
             problems.append("quantity is not allowed for free fairminters")
@@ -387,7 +387,7 @@ def parse(db, tx, message):
 
     # log
     logger.info(
-        "%s %s minted for %s XCP by %s",
+        f"%s %s minted for %s {config.XCP} by %s",
         earn_quantity + commission,
         asset,
         paid_quantity,

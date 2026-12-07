@@ -183,7 +183,8 @@ def parse(db, tx):
         ledger.events.insert_record(db, "burns", bindings, "BURN")
 
     logger.info(
-        "%(source)s burned %(burned)s BTC for %(earned)s XCP (%(tx_hash)s) [%(status)s]", bindings
+        f"%(source)s burned %(burned)s {config.BTC} for %(earned)s {config.XCP} (%(tx_hash)s) [%(status)s]",
+        bindings,
     )
 
     burn_parse_cursor.close()

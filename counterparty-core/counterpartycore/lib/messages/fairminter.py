@@ -196,7 +196,7 @@ def validate(
             fee = 0.5 * config.UNIT
             balance = ledger.balances.get_balance(db, source, config.XCP)
             if balance < fee:
-                problems.append("insufficient XCP balance to pay fee")
+                problems.append(f"insufficient {config.XCP} balance to pay fee")
 
     if price == 0 and max_mint_per_tx == 0:
         problems.append("Price or max_mint_per_tx must be > 0.")
@@ -275,7 +275,7 @@ def validate(
                 asset_fee = int(0.5 * config.UNIT)
             xcp_balance = ledger.balances.get_balance(db, source, config.XCP)
             if xcp_balance < asset_fee + pool_deposit_fee:
-                problems.append("insufficient XCP balance to pay pool deposit fee")
+                problems.append(f"insufficient {config.XCP} balance to pay pool deposit fee")
         # check pool doesn't already exist
         asset_to_check = f"{asset_parent}.{asset}" if asset_parent else asset
         resolved = ledger.issuances.get_asset(db, asset_to_check)

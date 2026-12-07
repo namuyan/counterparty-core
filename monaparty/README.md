@@ -22,6 +22,7 @@
 | `tools/gen_protocol_changes.py` | `protocol_table.json` から `counterpartycore/protocol_changes.json` と Rust の `Heights`（`counterparty-rs/src/indexer/config.rs` の Mainnet・Testnet4）を作る。`--check` で生成物が最新か確かめる。`--summary` で全項目の分類を表示 |
 | `checkpoints/{mainnet,testnet}.json` | v9 の台帳の ledger_hash / txlist_hash（mainnet 315 件、testnet 311 件）。合意ハッシュの版は mainnet 2・testnet 7 |
 | `tools/gen_checkpoints.py` | 上から `lib/messages/data/checkpoints.py` の `CHECKPOINTS_MAINNET`・`CHECKPOINTS_TESTNET4` を作る（`--check` あり） |
+| `tools/sync_openapi_text.py` | `openapi.json` の説明文（各ルートの説明とパラメータの説明）を API の docstring に合わせる。例・スキーマ・応答は変えない（全体の再生成は regtest のノードが要る `genapidoc.py`）。`--check` あり。パッケージを入れた環境で動かす |
 | `upstream/` | 置き換えた upstream のファイルの原本（v11.5.0） |
 
 ## 変えたもの
@@ -40,6 +41,7 @@
 - upstream が無条件で変えた形を v9 に戻す（Monaparty 独自の門、どれも凍結。テストは `monaparty/tests/test_v9_formats.py`）: destroy はちょうど 24 バイト（`>QQ8s`、`destroy_variable_tag`。compose の tag は 8 バイトまでの 16 進）、mpma の文字列メモが UTF-8 でなくても mpma は有効（`mpma_memo_utf8_required`）、最初の入力の SIGHASH フラグを検査しない（`sighash_flag_check`。dispense の支払いも）。P2SH 符号化（`p2sh_encoding`）は v9 と同じく無効なので、v9 の「入力ごとの source の不一致」の検査は戻していない
 - dispense の候補にする出力: segwit・マルチシグの出力は `p2sh_dispensers_support`（= v9 の `hotfix_dispensers_with_non_p2pkh`）から（Rust の `parse_vout`。testnet 968,157）
 - dispense の順序（同じアドレスの dispenser は作成順。`messages/dispense.py`）、Python の `"BTC"`／`"XCP"` の直書き（sweep の手数料、BTC の売り注文の期限切れ、API）
+- 表示の名前: API の説明文（compose の docstring＝`/v2/routes`・`openapi.json`）、ログ、upstream で増えた検査のメッセージ（dividend・dispense・fairmint・pool）を MONA / XMP に。burn の説明は Monaparty の期間（1,166,000〜1,179,440）。アドレスの検査のエラーは「valid Monacoin address」。v9 も同じ文言だったもの（`cannot send bitcoins`、`Cannot debit bitcoins.`）は残す。`--backend-cookie-file` の既定は `~/.monacoin/.cookie`、`server.conf` の初回生成は `monacoin.conf` の最上位と `[main]` だけを読む（`[test]`・`[regtest]` の値を拾わない）。ルートのパス（`/v2/bitcoin/...`）は互換のため変えない。テストは `monaparty/tests/test_asset_names.py`
 - API v2: `assets_info` に listed・reassignable・vendable・fungible・asset_group（State DB マイグレーション 0017）、`/v2/assetgroups` 系のルート。発行の compose は v9 の形式でフラグと NFT（`fungible=false`）を指定できる。凍結機能（fairminter・fairmint・attach・detach・move・pool）と taproot エンコードの compose は拒否、dispense はデータなしの支払い。**bet は台帳では v9 と同じく有効だが、mainnet では compose を拒否**（`api/composer.py` の `MONAPARTY_MAINNET_DISABLED_MESSAGES`。テストネットでは作れる）
 
 ## 本番リリースの前に整理するコード
@@ -53,6 +55,5 @@
 ## まだのもの（主なもの）
 
 - counterblock からの移行（不要な API の廃止、集計の API の扱い、移行マニュアル）。UTXO の取得元（Electrs 相当）
-- 凍結した upstream の項目のうち、無効の側の挙動が v9 と同じかの確認（v11 での再生で照合）
 - upstream のテスト一式は Bitcoin のデータを前提にしており、そのままでは通らない（Monaparty 用に作り直す）
-- regtest での凍結機能の確認（mainnet・testnet の全ブロック照合は 2026-12-06 に合格）
+- `openapi.json` の再生成（説明文は `tools/sync_openapi_text.py` で合わせたが、例は upstream の Bitcoin の regtest のまま。`/v2/assetgroups` 系の 4 ルートは未掲載）。Monacoin Core の regtest で `genapidoc.py` を動かす

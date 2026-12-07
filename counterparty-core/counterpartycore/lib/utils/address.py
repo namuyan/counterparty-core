@@ -58,7 +58,7 @@ def validate(address, allow_p2sh=True):
             if protocol.enabled("taproot_support"):
                 if not is_valid_address(pubkeyhash):
                     raise exceptions.AddressError(
-                        f"The address {pubkeyhash} is not a valid bitcoin address ({config.NETWORK_NAME})"
+                        f"The address {pubkeyhash} is not a valid {config.BTC_NAME} address ({config.NETWORK_NAME})"
                     )
             elif protocol.enabled("segwit_support"):
                 if not is_bech32(pubkeyhash):
@@ -92,7 +92,7 @@ def pack_legacy(address):
                 return short_address_bytes
             except Exception as e:  # pylint: disable=broad-except  # noqa: F841
                 raise exceptions.AddressError(  # noqa: B904
-                    f"The address {address} is not a valid bitcoin address ({config.NETWORK_NAME})"
+                    f"The address {address} is not a valid {config.BTC_NAME} address ({config.NETWORK_NAME})"
                 ) from e
 
     try:

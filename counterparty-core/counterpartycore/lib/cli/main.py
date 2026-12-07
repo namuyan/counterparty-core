@@ -130,7 +130,7 @@ CONFIG_ARGS = [
     [
         ("--backend-cookie-file",),
         {
-            "default": os.path.expanduser("~/.bitcoin/.cookie"),
+            "default": os.path.expanduser("~/.monacoin/.cookie"),
             "help": "the cookie file used to communicate with backend",
         },
     ],

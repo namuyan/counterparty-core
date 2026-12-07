@@ -211,7 +211,9 @@ def parse(db, tx, message):
     }
     if "integer overflow" not in status:
         ledger.events.insert_record(db, "btcpays", bindings, "BTC_PAY")
-    logger.info("BTC Pay for order match %(order_match_id)s (%(tx_hash)s) [%(status)s]", bindings)
+    logger.info(
+        f"{config.BTC} Pay for order match %(order_match_id)s (%(tx_hash)s) [%(status)s]", bindings
+    )
 
     cursor.close()
 

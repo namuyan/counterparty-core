@@ -58,21 +58,31 @@ def generate_config_file(filename, config_args, known_config=None, overwrite=Fal
 def extract_bitcoincore_config():
     bitcoincore_config = {}
 
-    # Figure out the path to the bitcoin.conf file
+    # Figure out the path to the monacoin.conf file (Monaparty: Monacoin Core)
     if platform.system() == "Darwin":
-        btc_conf_file = os.path.expanduser("~/Library/Application Support/Bitcoin/")
+        btc_conf_file = os.path.expanduser("~/Library/Application Support/Monacoin/")
     elif platform.system() == "Windows":
-        btc_conf_file = os.path.join(os.environ["APPDATA"], "Bitcoin")
+        btc_conf_file = os.path.join(os.environ["APPDATA"], "Monacoin")
     else:
-        btc_conf_file = os.path.expanduser("~/.bitcoin")
-    btc_conf_file = os.path.join(btc_conf_file, "bitcoin.conf")
+        btc_conf_file = os.path.expanduser("~/.monacoin")
+    btc_conf_file = os.path.join(btc_conf_file, "monacoin.conf")
 
     # Extract contents of bitcoin.conf to build service_url
     if os.path.exists(btc_conf_file):
         conf = {}
         with open(btc_conf_file, "r", encoding="utf-8") as fd:
             # Bitcoin Core accepts empty rpcuser, not specified in btc_conf_file
+            # Monaparty: a monacoin.conf shared by several networks keeps the
+            # per-network values under [main]/[test]/[regtest]; the generated
+            # server.conf is for mainnet, so only top-level and [main] keys count.
+            section = None
             for line in fd.readlines():
+                stripped = line.strip()
+                if stripped.startswith("[") and stripped.endswith("]"):
+                    section = stripped[1:-1].strip()
+                    continue
+                if section not in (None, "main"):
+                    continue
                 if "#" in line or "=" not in line:
                     continue
                 k, v = line.split("=", 1)

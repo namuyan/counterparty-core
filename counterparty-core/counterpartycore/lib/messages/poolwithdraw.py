@@ -31,7 +31,7 @@ def validate(
         block_index = CurrentState().current_block_index()
 
     if config.BTC in (asset_a, asset_b):
-        problems.append("BTC pairs are not supported for AMM pools")
+        problems.append(f"{config.BTC} pairs are not supported for AMM pools")
 
     if asset_a == asset_b:
         problems.append("assets must be different")
@@ -108,7 +108,7 @@ def validate(
         if fee > 0:
             xcp_balance = ledger.balances.get_balance(db, source, config.XCP)
             if xcp_balance < fee:
-                problems.append("insufficient XCP for fee")
+                problems.append(f"insufficient {config.XCP} for fee")
 
     return problems
 

@@ -257,8 +257,8 @@ def compose_bet(
     :param feed_address: The address that hosts the feed to be bet on (e.g. $ADDRESS_2)
     :param bet_type: Bet 0 for Bullish CFD (deprecated), 1 for Bearish CFD (deprecated), 2 for Equal, 3 for NotEqual (e.g. 2)
     :param deadline: The time at which the bet should be decided/settled, in Unix time (seconds since epoch) (e.g. 3000000000)
-    :param wager_quantity: The quantities of XCP to wager (in satoshis, hence integer) (e.g. 1000)
-    :param counterwager_quantity: The minimum quantities of XCP to be wagered against, for the bets to match (in satoshis, hence integer) (e.g. 1000)
+    :param wager_quantity: The quantities of XMP to wager (in satoshis, hence integer) (e.g. 1000)
+    :param counterwager_quantity: The minimum quantities of XMP to be wagered against, for the bets to match (in satoshis, hence integer) (e.g. 1000)
     :param expiration: The number of blocks after which the bet expires if it remains unmatched (e.g. 100)
     :param leverage: Leverage, as a fraction of 5040
     :param target_value: Target value for Equal/NotEqual bet (e.g. 1000)
@@ -309,7 +309,7 @@ def compose_broadcast(
 
 def compose_btcpay(db, address: str, order_match_id: str, **construct_params):
     """
-    Composes a transaction to pay for a BTC order match.
+    Composes a transaction to pay for a MONA order match.
     :param address: The address that will be sending the payment (e.g. $ADDRESS_1)
     :param order_match_id: The ID of the order match to pay for (e.g. $LAST_ORDER_MATCH_ID)
     """
@@ -319,10 +319,10 @@ def compose_btcpay(db, address: str, order_match_id: str, **construct_params):
 
 def compose_burn(db, address: str, quantity: int, overburn: bool = False, **construct_params):
     """
-    Composes a transaction to burn a given quantity of BTC for XCP (on mainnet, possible between blocks 278310 and 283810; on testnet it is still available).
-    :param address: The address with the BTC to burn (e.g. $ADDRESS_1)
-    :param quantity: The quantities of BTC to burn (in satoshis, hence integer) (1 BTC maximum burn per address) (e.g. 1000)
-    :param overburn: Whether to allow the burn to exceed 1 BTC for the address
+    Composes a transaction to burn a given quantity of MONA for XMP (on mainnet, possible between blocks 1166000 and 1179440; on testnet it is still available).
+    :param address: The address with the MONA to burn (e.g. $ADDRESS_1)
+    :param quantity: The quantities of MONA to burn (in satoshis, hence integer) (1 MONA maximum burn per address) (e.g. 1000)
+    :param overburn: Whether to allow the burn to exceed 1 MONA for the address
     """
     params = {"source": address, "quantity": quantity, "overburn": overburn}
     return composer.compose_transaction(db, "burn", params, construct_params)
@@ -363,12 +363,12 @@ def compose_dispenser(
     **construct_params,
 ):
     """
-    Composes a transaction to opens or closes a dispenser for a given asset at a given rate of main chain asset (BTC). Escrowed quantity on open must be equal or greater than give_quantity. It is suggested that you escrow multiples of give_quantity to ease dispenser operation.
+    Composes a transaction to opens or closes a dispenser for a given asset at a given rate of main chain asset (MONA). Escrowed quantity on open must be equal or greater than give_quantity. It is suggested that you escrow multiples of give_quantity to ease dispenser operation.
     :param address: The address that will be dispensing (must have the necessary escrow_quantity of the specified asset) (e.g. $ADDRESS_9)
     :param asset: The asset or subasset to dispense (e.g. XMP)
     :param give_quantity: The quantity of the asset to dispense (in satoshis, hence integer) (e.g. 1000)
     :param escrow_quantity: The quantity of the asset to reserve for this dispenser (in satoshis, hence integer) (e.g. 1000)
-    :param mainchainrate: The quantity of the main chain asset (BTC) per dispensed portion (in satoshis, hence integer) (e.g. 100)
+    :param mainchainrate: The quantity of the main chain asset (MONA) per dispensed portion (in satoshis, hence integer) (e.g. 100)
     :param status: The state of the dispenser. 0 for open (or refill), 10 for closed; Monaparty does not support 1 (open using open_address) (e.g. 0)
     :param open_address: Not supported by Monaparty; must be omitted
     :param oracle_address: Not supported by Monaparty; must be omitted
@@ -483,7 +483,7 @@ def compose_mpma(
     """
     Composes a transaction to send multiple payments to multiple addresses.
     :param address: The address that will be sending (must have the necessary quantity of the specified asset) (e.g. $ADDRESS_2)
-    :param assets: comma-separated list of assets to send (e.g. XCP,FAIRMINTC)
+    :param assets: comma-separated list of assets to send (e.g. XMP,$ASSET_1)
     :param destinations: comma-separated list of addresses to send to (e.g. $ADDRESS_1,$ADDRESS_2)
     :param quantities: comma-separated list of quantities to send (in satoshis, hence integer) (e.g. 1,2)
     :param memos: One `memos` argument by send, if any
@@ -543,7 +543,7 @@ def compose_order(
     :param get_asset: The asset that will be received in the trade (e.g. $ASSET_1)
     :param get_quantity: The quantity of the asset that will be received (in satoshis, hence integer) (e.g. 1000)
     :param expiration: The number of blocks for which the order should be valid. Use 0 for indefinite (open until filled or cancelled). (e.g. 100)
-    :param fee_required: The miners’ fee required to be paid by orders for them to match this one; in BTC; required only if buying BTC (may be zero, though) (e.g. 100)
+    :param fee_required: The miners’ fee required to be paid by orders for them to match this one; in MONA; required only if buying MONA (may be zero, though) (e.g. 100)
     """
     params = {
         "source": address,
@@ -577,7 +577,7 @@ def compose_send(
     :param quantity: The quantity of the asset to send (in satoshis, hence integer) (e.g. 1000)
     :param memo: The Memo associated with this transaction
     :param memo_is_hex: Whether the memo field is a hexadecimal string
-    :param use_enhanced_send: If this is false, the construct a legacy transaction sending bitcoin dust
+    :param use_enhanced_send: If this is false, the construct a legacy transaction sending MONA dust
     :param no_dispense: don't compose a dispense transaction even if the destination is a dispenser
     """
     params = {
@@ -601,10 +601,10 @@ def compose_dispense(
     **construct_params,
 ):
     """
-    Composes a transaction to send BTC to a dispenser.
-    :param address: The address that will be sending (must have the necessary quantity of BTC) (e.g. $ADDRESS_1)
+    Composes a transaction to send MONA to a dispenser.
+    :param address: The address that will be sending (must have the necessary quantity of MONA) (e.g. $ADDRESS_1)
     :param dispenser: The dispenser that will be receiving the asset (e.g. $ADDRESS_4)
-    :param quantity: The quantity of BTC to send (in satoshis, hence integer) (e.g. 1000)
+    :param quantity: The quantity of MONA to send (in satoshis, hence integer) (e.g. 1000)
     """
     params = {
         "source": address,
@@ -686,7 +686,7 @@ def compose_fairminter(
     :param address: The address that will be issuing the asset (e.g. $ADDRESS_1)
     :param asset: The asset to issue (e.g. MYASSET)
     :param asset_parent: The parent asset of the asset to issue
-    :param lot_price: Formerly `price`. The price in XCP of the asset to issue (e.g. 10)
+    :param lot_price: Formerly `price`. The price in XMP of the asset to issue (e.g. 10)
     :param lot_size: Formerly `quantity_by_price`. The quantity of asset to mint per `price` paid
     :param max_mint_per_tx: Amount minted if price is equal to 0; otherwise, maximum amount of asset that can be minted in a single transaction; if 0, there is no limit
     :param max_mint_per_address: Maximum amount of asset that can be minted by a single address; if 0, there is no limit
@@ -703,7 +703,7 @@ def compose_fairminter(
     :param divisible: If True, the asset is divisible
     :param description: The description of the asset. Overrides the current description if the asset already exists.
     :param mime_type: The MIME type of the description. For binary MIME type, the `description` must be in hexadecimal format (default: text/plain).
-    :param pool_quantity: Amount of asset reserved for the AMM pool; paired with all raised XCP at soft cap resolution to create a TOKEN/XCP pool (LP tokens are permanently locked)
+    :param pool_quantity: Amount of asset reserved for the AMM pool; paired with all raised XMP at soft cap resolution to create a TOKEN/XMP pool (LP tokens are permanently locked)
     :param lp_asset: The numeric asset name to use for the pool's LP token (e.g. A95428956661682177); if empty and pool_quantity > 0, one is generated automatically
     :param price: alias for `lot_price`
     :param quantity_by_price: alias for `lot_size`
@@ -791,7 +791,7 @@ def compose_pooldeposit(
 
 def get_pool_deposit_estimate_xcp_fee(db, address: str = None):  # noqa  # pylint: disable=W0613
     """
-    Returns the estimated XCP fee for a pool deposit transaction.
+    Returns the estimated XMP fee for a pool deposit transaction.
     :param address: The address depositing liquidity (e.g. $ADDRESS_1)
     """
     return gas.get_transaction_fee(db, 120, CurrentState().current_block_index())
@@ -839,7 +839,7 @@ def compose_poolwithdraw(
 
 def get_pool_withdraw_estimate_xcp_fee(db, address: str = None):  # noqa  # pylint: disable=W0613
     """
-    Returns the estimated XCP fee for a pool withdrawal transaction.
+    Returns the estimated XMP fee for a pool withdrawal transaction.
     :param address: The address withdrawing liquidity (e.g. $ADDRESS_1)
     """
     return gas.get_transaction_fee(db, 121, CurrentState().current_block_index())

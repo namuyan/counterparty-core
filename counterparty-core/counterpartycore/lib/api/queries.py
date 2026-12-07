@@ -4679,7 +4679,7 @@ def get_btcpays_by_order(
     ledger_db, order_hash: str, cursor: int = None, limit: int = 100, offset: int = None
 ):
     """
-    Returns the BTC pays of an order
+    Returns the MONA pays of an order
     :param str order_hash: The hash of the transaction that created the order (e.g. $ORDER_WITH_BTCPAY_HASH)
     :param int cursor: The last index of the resolutions to return
     :param int limit: The maximum number of resolutions to return (e.g. 5)

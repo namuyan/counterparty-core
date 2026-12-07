@@ -115,7 +115,7 @@ def validate(db, source, quantity_per_unit, asset, dividend_asset, block_index):
 
     if not dividend_total:
         if dividend_asset == config.BTC and btc_dust_outputs_skipped:
-            problems.append("BTC dividend output below dust threshold")
+            problems.append(f"{config.BTC} dividend output below dust threshold")
         else:
             problems.append("zero dividend")
 
