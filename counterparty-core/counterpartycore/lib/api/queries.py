@@ -2788,9 +2788,8 @@ def get_issuances_by_asset(
     :param str sort: The sort order of the results to return (overrides the `cursor` parameter) (e.g. quantity:desc)
     """
     where = prepare_issuance_where(
-        asset_events, {"asset": asset.upper(), "status": "valid"}
-    ) + prepare_issuance_where(
-        asset_events, {"asset_longname__nocase": asset.upper(), "status": "valid"}
+        asset_events,
+        {"asset": resolve_asset_name(ledger_db, asset, ledger=True), "status": "valid"},
     )
     return select_rows(
         ledger_db,
@@ -3287,8 +3286,8 @@ def get_balances_by_addresses(
     # Asset condition
     asset_condition = ""
     if asset is not None:
-        asset_condition = " AND (asset = ? OR asset_longname = ?)"
-        bindings.extend([asset, asset])
+        asset_condition = " AND asset = ?"
+        bindings.append(resolve_asset_name(state_db, asset))
 
     # Combine WHERE conditions
     where_clause = " OR ".join(where_conditions)
@@ -3400,19 +3399,15 @@ def get_balances_by_address_and_asset(
     :param int limit: The maximum number of balances to return (e.g. 5)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
     """
-    asset_name = asset.upper()
+    asset_name = resolve_asset_name(state_db, asset)
     where = [
         {"address": address, "asset": asset_name, "quantity__gt": 0},
-        {"address": address, "asset_longname": asset, "quantity__gt": 0},
         {"utxo_address": address, "asset": asset_name, "quantity__gt": 0},
-        {"utxo_address": address, "asset_longname": asset, "quantity__gt": 0},
     ]
     if type == "utxo":
         where.pop(0)
-        where.pop(0)  # pop twice to remove first two elements
     elif type == "address":
-        where.pop()  # pop last element (index 3)
-        where.pop()  # pop new last element (was index 2)
+        where.pop()
 
     return select_rows(
         state_db,
@@ -3916,16 +3911,45 @@ def get_valid_assets(
     )
 
 
+def resolve_asset_name(db, asset: str, ledger: bool = False):
+    """Monaparty: resolve a name given to the API to one asset.
+
+    The asset name wins; a longname (case-insensitive) is used only when no
+    asset has that name. Upstream could match either with an OR because its
+    longnames always contain a dot, but Monaparty longnames need not (a numeric
+    asset can have the longname ``Xmp``), so the OR picked the wrong asset.
+    ``ledger`` selects the ledger ``assets`` table instead of ``assets_info``.
+    """
+    if asset is None:
+        return None
+    name = asset.upper()
+    table, column = ("assets", "asset_name") if ledger else ("assets_info", "asset")
+    cursor = db.cursor()
+    try:
+        if cursor.execute(
+            f"SELECT 1 FROM {table} WHERE {column} = ? LIMIT 1",  # noqa: S608  # nosec B608
+            (name,),
+        ).fetchone():
+            return name
+        row = cursor.execute(
+            f"SELECT {column} AS asset FROM {table} "  # noqa: S608  # nosec B608
+            "WHERE asset_longname = ? COLLATE NOCASE ORDER BY rowid LIMIT 1",
+            (asset,),
+        ).fetchone()
+    finally:
+        cursor.close()
+    return row["asset"] if row else name
+
+
 def get_asset(state_db, asset: str):
     """
     Returns an asset by its name
     :param str asset: The name of the asset to return (e.g. $ASSET_1)
     """
-    where = [{"asset": asset.upper()}, {"asset_longname__nocase": asset.upper()}]
     return select_row(
         state_db,
         "assets_info",
-        where=where,
+        where={"asset": resolve_asset_name(state_db, asset)},
     )
 
 
@@ -4253,17 +4277,12 @@ def get_asset_balances(
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
     :param str sort: The sort order of the balances to return (overrides the `cursor` parameter) (e.g. quantity:desc)
     """
-    asset_name = asset.upper()
-    where = [
-        {"asset": asset_name, "quantity__gt": 0},
-        {"asset_longname": asset, "quantity__gt": 0},
-    ]
+    asset_name = resolve_asset_name(state_db, asset)
+    where = [{"asset": asset_name, "quantity__gt": 0}]
     if type == "utxo":
         where[0]["utxo__notnull"] = True
-        where[1]["utxo__notnull"] = True
     elif type == "address":
         where[0]["address__notnull"] = True
-        where[1]["address__notnull"] = True
 
     return select_rows(
         state_db,
