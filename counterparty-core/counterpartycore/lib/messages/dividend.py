@@ -162,6 +162,24 @@ def get_estimate_xcp_fee(db, asset):
     return int(0.0002 * config.UNIT * holder_count)
 
 
+def check_no_open_dispenser(db, addresses):
+    from counterpartycore.lib.messages import dispenser  # noqa: PLC0415
+
+    if not addresses:
+        return
+    dispensers = ledger.markets.get_dispensers(
+        db,
+        source_in=addresses,
+        status_in=[dispenser.STATUS_OPEN, dispenser.STATUS_OPEN_EMPTY_ADDRESS],
+    )
+    if dispensers:
+        holders = sorted({d["source"] for d in dispensers})
+        raise exceptions.ComposeError(
+            f"cannot pay a {config.BTC} dividend to an address with an open dispenser "
+            f"(the payment would be a dispense): {', '.join(holders)}"
+        )
+
+
 def compose(
     db,
     source: str,
@@ -186,6 +204,11 @@ def compose(
     )
 
     if dividend_asset == config.BTC:
+        # Monaparty: a MONA dividend is a plain MONA payment to the holders,
+        # with no Monaparty data and nothing recorded in the ledger (as in v9).
+        # A payment to an address with an open dispenser is a dispense, so the
+        # payer would buy from it: refuse that (compose only, not consensus).
+        check_no_open_dispenser(db, [output["address"] for output in outputs])
         return (
             source,
             [(output["address"], output["dividend_quantity"]) for output in outputs],

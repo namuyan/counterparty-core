@@ -125,9 +125,9 @@ def render_rust(rs_text, data):
         )
         plain = re.compile(rf"            Network::{arm} => Heights \{{\n.*?\n            \}},", re.S)
         if marked.search(rs_text):
-            rs_text = marked.sub(lambda _m: block, rs_text, count=1)
+            rs_text = marked.sub(lambda _m, block=block: block, rs_text, count=1)
         elif plain.search(rs_text):
-            rs_text = plain.sub(lambda _m: block, rs_text, count=1)
+            rs_text = plain.sub(lambda _m, block=block: block, rs_text, count=1)
         else:
             raise SystemExit(f"Heights arm for {arm} not found in {OUT_RS}")
     return rs_text
@@ -160,7 +160,7 @@ def main():
     stale = (old_json != new_json, old_rs != new_rs)
     if args.check:
         if any(stale):
-            print("out of date:", [p for p, s in zip((OUT_JSON, OUT_RS), stale) if s])
+            print("out of date:", [p for p, s in zip((OUT_JSON, OUT_RS), stale, strict=True) if s])
             sys.exit(1)
         print("up to date")
         return

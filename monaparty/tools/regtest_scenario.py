@@ -883,7 +883,9 @@ class Scenario:
     def mona_dividend(self):
         A, B, C = (self.vars[n] for n in "ABC")
         T = self.vars["T"]
-        # C runs a dispenser of T at its own address: a MONA dividend pays it too
+        qpu = 10_000  # 0.0001 MONA per unit -> B and C get more than the dust limit
+        # C runs a dispenser of T at its own address: the MONA dividend would pay
+        # it, i.e. buy from it, so compose refuses
         _, ev = self.tx(
             C,
             "dispenser",
@@ -893,9 +895,32 @@ class Scenario:
             mainchainrate=1_000_000,
             status=0,
         )
-        self.check("C opens a dispenser", self.find(ev, "OPEN_DISPENSER"))
+        opened = self.find(ev, "OPEN_DISPENSER")
+        self.check("C opens a dispenser", opened)
+        try:
+            self.compose(A, "dividend", asset=T, dividend_asset="MONA", quantity_per_unit=qpu)
+            self.check("MONA dividend refused: a holder has an open dispenser", False, "composed")
+        except ComposeRefused as e:
+            self.check(
+                "MONA dividend refused: a holder has an open dispenser",
+                "open dispenser" in str(e),
+                str(e)[:120],
+            )
+        _, ev = self.tx(
+            C,
+            "dispenser",
+            asset=T,
+            give_quantity=UNIT,
+            escrow_quantity=5 * UNIT,
+            mainchainrate=1_000_000,
+            status=10,
+        )
+        self.check(
+            "C closes the dispenser",
+            opened and self.api.result(f"/v2/dispensers/{opened[0]['tx_hash']}")["status"] == 10,
+        )
+
         holders = {w: self.balance(w, T) for w in (B, C)}
-        qpu = 10_000  # 0.0001 MONA per unit -> B and C get more than the dust limit
         try:
             raw = self.compose(A, "dividend", asset=T, dividend_asset="MONA", quantity_per_unit=qpu)
         except ComposeRefused as e:
@@ -922,15 +947,11 @@ class Scenario:
         a_xmp = self.balance(A, "XMP")
         tx_hash, ev = self.send_and_events(raw)
         self.check(
-            "no ASSET_DIVIDEND, no XMP fee",
-            not self.find(ev, "ASSET_DIVIDEND") and self.balance(A, "XMP") == a_xmp,
-        )
-        dispense = self.find(ev, "DISPENSE")
-        gained = self.balance(A, T) - a_t
-        self.check(
-            "the payment to C's dispenser is a dispense (side effect)",
-            bool(dispense) and gained > 0,
-            f"A bought {gained / UNIT} {T}",
+            "nothing in the ledger (no ASSET_DIVIDEND, no DISPENSE, no XMP fee)",
+            not self.find(ev, "ASSET_DIVIDEND")
+            and not self.find(ev, "DISPENSE")
+            and self.balance(A, "XMP") == a_xmp
+            and self.balance(A, T) == a_t,
         )
         self.vars["mona_dividend_tx"] = tx_hash
 

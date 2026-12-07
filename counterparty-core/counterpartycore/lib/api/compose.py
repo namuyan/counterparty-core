@@ -394,7 +394,7 @@ def compose_dividend(
     :param address: The address that will be issuing the dividend (must have the ownership of the asset which the dividend is being issued on) (e.g. $ADDRESS_1)
     :param quantity_per_unit: The amount of dividend_asset rewarded (in satoshis, hence integer) (e.g. 1)
     :param asset: The asset or subasset that the dividends are being rewarded on (e.g. MYASSETA)
-    :param dividend_asset: The asset or subasset that the dividends are paid in (e.g. XMP)
+    :param dividend_asset: The asset or subasset that the dividends are paid in (e.g. XMP). Monaparty: with MONA the transaction is a plain MONA payment to the holders (no Monaparty data, nothing recorded in the ledger, no XMP fee, holders below the dust limit are skipped); it is refused when a holder address has an open dispenser, because the payment would be a dispense
     """
     params = {
         "source": address,

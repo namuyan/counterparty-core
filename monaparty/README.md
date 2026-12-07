@@ -45,6 +45,8 @@
 - dispense の順序（同じアドレスの dispenser は作成順。`messages/dispense.py`）、Python の `"BTC"`／`"XCP"` の直書き（sweep の手数料、BTC の売り注文の期限切れ、API）
 - 表示の名前: API の説明文（compose の docstring＝`/v2/routes`・`openapi.json`）、ログ、upstream で増えた検査のメッセージ（dividend・dispense・fairmint・pool）を MONA / XMP に。burn の説明は Monaparty の期間（1,166,000〜1,179,440）。アドレスの検査のエラーは「valid Monacoin address」。v9 も同じ文言だったもの（`cannot send bitcoins`、`Cannot debit bitcoins.`）は残す。`--backend-cookie-file` の既定は `~/.monacoin/.cookie`、`server.conf` の初回生成は `monacoin.conf` の最上位と `[main]` だけを読む（`[test]`・`[regtest]` の値を拾わない）。ルートのパス（`/v2/bitcoin/...`）は互換のため変えない。テストは `monaparty/tests/test_asset_names.py`
 - API v2: `assets_info` に listed・reassignable・vendable・fungible・asset_group（State DB マイグレーション 0017）、`/v2/assetgroups` 系のルート。発行の compose は v9 の形式でフラグと NFT（`fungible=false`）を指定できる。凍結機能（fairminter・fairmint・attach・detach・move・pool）と taproot エンコードの compose は拒否、dispense はデータなしの支払い。**bet は台帳では v9 と同じく有効だが、mainnet では compose を拒否**（`api/composer.py` の `MONAPARTY_MAINNET_DISABLED_MESSAGES`。テストネットでは作れる）
+- API v2 の資産名の解決: Monaparty の longname はドットを含まなくてよい（数値資産の longname `Xmp` など）ので、upstream の「asset か asset_longname」の OR では後から作られた資産に当たっていた（`/v2/assets/XMP` が数値資産を返した）。`queries.resolve_asset_name()` で資産名の完全一致を先に、無いときだけ longname（大文字小文字を無視）で 1 つの資産に解決する（`get_asset`、資産ごとの issuances・balances・holders、複数アドレスの balances）。テストは `monaparty/tests/test_asset_resolve.py`
+- MONA の配当（`dividend_asset=MONA`）の compose は v9 と同じく、Monaparty のデータを持たない保有者への MONA 送金（台帳に記録されない、XMP の手数料なし、dust 未満の保有者は除く）。保有者のアドレスに開いた dispenser があると、その出力は dispense になる（配る側が買ってしまう）ので compose を拒否する（`messages/dividend.py` の `check_no_open_dispenser`。合意に効かない）。テストは `monaparty/tests/test_mona_dividend.py`
 
 ## regtest での確認と openapi.json
 
