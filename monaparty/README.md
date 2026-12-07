@@ -23,6 +23,8 @@
 | `checkpoints/{mainnet,testnet}.json` | v9 の台帳の ledger_hash / txlist_hash（mainnet 315 件、testnet 311 件）。合意ハッシュの版は mainnet 2・testnet 7 |
 | `tools/gen_checkpoints.py` | 上から `lib/messages/data/checkpoints.py` の `CHECKPOINTS_MAINNET`・`CHECKPOINTS_TESTNET4` を作る（`--check` あり） |
 | `tools/sync_openapi_text.py` | `openapi.json` の説明文（各ルートの説明とパラメータの説明）を API の docstring に合わせる。例・スキーマ・応答は変えない（全体の再生成は regtest のノードが要る `genapidoc.py`）。`--check` あり。パッケージを入れた環境で動かす |
+| `tools/regtest_scenario.py` | Monacoin Core の regtest で、対応しているメッセージを全部 compose → 署名 → 送信して結果を確かめる（burn、発行〔名前付き・サブアセット・NFT のグループ〕、send、mpma、dividend、order〔資産どうし・MONA と btcpay・期限切れ・cancel〕、broadcast、dispenser〔開設・MONA の支払いでの dispense・閉鎖〕、destroy、sweep、bet の compose、MONA の配当）と、凍結機能の確認（compose の拒否、凍結した形の tx が無効・未対応として記録されること、SIGHASH_NONE）。`regtest_disabled_changes.json`（凍結の項目）を最初のブロックの前に置く。`--reset` でコアのデータと regtest のチェーンを消して作り直す。毎回新しいアドレスと資産名を使うので、同じチェーンで繰り返せる。コアは Docker（既定）か `--core local`。標準ライブラリだけで動く。NG があれば終了コード 1 |
+| `tools/gen_openapi.py` | `openapi.json` を作り直す。upstream の `genapidoc.py` は変えずに、DB 名・JSON-RPC・Monaparty に無い機能の例の省略・MONA/XMP・Monacoin のアドレスの mainnet への変換などを外から差し替える。上のシナリオを流した regtest のコアを動かしたまま使う |
 | `upstream/` | 置き換えた upstream のファイルの原本（v11.5.0） |
 
 ## 変えたもの
@@ -44,6 +46,21 @@
 - 表示の名前: API の説明文（compose の docstring＝`/v2/routes`・`openapi.json`）、ログ、upstream で増えた検査のメッセージ（dividend・dispense・fairmint・pool）を MONA / XMP に。burn の説明は Monaparty の期間（1,166,000〜1,179,440）。アドレスの検査のエラーは「valid Monacoin address」。v9 も同じ文言だったもの（`cannot send bitcoins`、`Cannot debit bitcoins.`）は残す。`--backend-cookie-file` の既定は `~/.monacoin/.cookie`、`server.conf` の初回生成は `monacoin.conf` の最上位と `[main]` だけを読む（`[test]`・`[regtest]` の値を拾わない）。ルートのパス（`/v2/bitcoin/...`）は互換のため変えない。テストは `monaparty/tests/test_asset_names.py`
 - API v2: `assets_info` に listed・reassignable・vendable・fungible・asset_group（State DB マイグレーション 0017）、`/v2/assetgroups` 系のルート。発行の compose は v9 の形式でフラグと NFT（`fungible=false`）を指定できる。凍結機能（fairminter・fairmint・attach・detach・move・pool）と taproot エンコードの compose は拒否、dispense はデータなしの支払い。**bet は台帳では v9 と同じく有効だが、mainnet では compose を拒否**（`api/composer.py` の `MONAPARTY_MAINNET_DISABLED_MESSAGES`。テストネットでは作れる）
 
+## regtest での確認と openapi.json
+
+```
+# 1) シナリオ（コアは Docker。初回やビルドを入れ替えたときは --reset）
+python3 monaparty/tools/regtest_scenario.py --reset --rpc-password '<p>' \
+    --core-data /srv/data/monaparty-v11/regtest
+# 2) コアを動かしたまま openapi.json を作り直す（イメージの中で）
+docker run --rm --network host -v "$PWD:/repo" -w /repo -v /srv/data/monaparty-v11/regtest:/data \
+    --entrypoint python3 monaparty-core:dev monaparty/tools/gen_openapi.py --data-dir /data --rpc-password '<p>'
+sudo chown "$USER" openapi.json   # コンテナの root で書かれるため
+python3 monaparty/tools/sync_openapi_text.py --check
+```
+
+`openapi.json` の例が無いルートは、Monaparty で有効にしていない機能（fairminter・fairmint・UTXO・pool・bet の個別表示）と Electrs が要るもの（`/v2/bitcoin/addresses/...`）だけ。mempool は追わないので、`/v2/transactions/<tx_hash>/info` の例は採掘済みの tx。
+
 ## 本番リリースの前に整理するコード
 
 開発中は DB を変えるたびにマイグレーションを足して、既存の DB を作り直さずに済むようにしている。本番リリースの前に、次をまとめて初期のスキーマに入れ（または一つにまとめ）、ここから消す。
@@ -56,4 +73,3 @@
 
 - counterblock からの移行（不要な API の廃止、集計の API の扱い、移行マニュアル）。UTXO の取得元（Electrs 相当）
 - upstream のテスト一式は Bitcoin のデータを前提にしており、そのままでは通らない（Monaparty 用に作り直す）
-- `openapi.json` の再生成（説明文は `tools/sync_openapi_text.py` で合わせたが、例は upstream の Bitcoin の regtest のまま。`/v2/assetgroups` 系の 4 ルートは未掲載）。Monacoin Core の regtest で `genapidoc.py` を動かす

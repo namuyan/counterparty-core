@@ -3972,7 +3972,7 @@ def get_assetgroup(
 ):
     """
     Returns the valid records of an asset group (Monaparty XMPIP-0020)
-    :param str asset_group: The name of the asset group
+    :param str asset_group: The name of the asset group (e.g. $ASSET_GROUP_1)
     :param int cursor: The last index of the asset group records to return
     :param int limit: The maximum number of asset group records to return (e.g. 5)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
@@ -3992,7 +3992,7 @@ def get_assets_by_assetgroup(
 ):
     """
     Returns the non-fungible assets of an asset group (Monaparty XMPIP-0020)
-    :param str asset_group: The name of the asset group
+    :param str asset_group: The name of the asset group (e.g. $ASSET_GROUP_1)
     :param int cursor: The last index of the assets to return
     :param int limit: The maximum number of assets to return (e.g. 5)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
@@ -4012,7 +4012,7 @@ def get_assetgroups_by_owner(
 ):
     """
     Returns the valid asset group records of an owner (Monaparty XMPIP-0020)
-    :param str address: The owner of the asset groups (e.g. $ADDRESS_1)
+    :param str address: The owner of the asset groups (e.g. $ASSET_GROUP_OWNER)
     :param int cursor: The last index of the asset group records to return
     :param int limit: The maximum number of asset group records to return (e.g. 5)
     :param int offset: The number of lines to skip before returning results (overrides the `cursor` parameter)
