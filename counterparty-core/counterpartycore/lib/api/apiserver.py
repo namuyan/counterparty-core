@@ -121,6 +121,12 @@ def is_cachable(rule, route=None, result=None):
         return False
     if request.path.startswith("/v2/mempool/"):
         return False
+    # Monaparty: /v2/bitcoin/... answers from Monacoin Core and the Electrs
+    # (Esplora) adapter, which follow the chain on their own; caching them for
+    # one core block kept an answer read while the adapter was still behind
+    # (e.g. spent UTXOs) until the next block.
+    if request.path.startswith("/v2/bitcoin/"):
+        return False
     if request.path == "/v2/addresses/mempool":
         return False
     if "show_unconfirmed=true" in request.url:

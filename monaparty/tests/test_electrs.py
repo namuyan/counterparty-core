@@ -2,10 +2,12 @@
 (`--electrs-url http://127.0.0.1:<port>/esplora`) in the shape it returns,
 the address check before the address goes into the URL, and the failover."""
 
+import flask
 import pytest
 import requests
 from bitcoinutils.keys import PrivateKey
 from counterpartycore.lib import config, exceptions
+from counterpartycore.lib.api import apiserver
 from counterpartycore.lib.backend import electrs
 from counterpartycore.lib.utils import helpers, monacoin
 
@@ -183,3 +185,21 @@ def test_pubkey_unknown(calls, mainnet):
     )
     calls.routes[f"{BASE}/address/{address}/txs"] = FakeResponse(200, [coinbase])
     assert electrs.pubkeyhash_to_pubkey(address) is None
+
+
+@pytest.mark.parametrize(
+    "path,cachable",
+    [
+        ("/v2/bitcoin/addresses/MAbc/utxos", False),
+        ("/v2/bitcoin/addresses/MAbc/transactions", False),
+        ("/v2/bitcoin/addresses/MAbc/pubkey", False),
+        ("/v2/bitcoin/transactions/" + "aa" * 32, False),
+        ("/v2/addresses/MAbc/balances", True),
+    ],
+)
+def test_bitcoin_routes_not_cached(monkeypatch, path, cachable):
+    """/v2/bitcoin/... comes from monacoind and the Esplora adapter, which do not
+    follow the core's blocks: a per-block cache kept stale UTXOs (regtest)."""
+    monkeypatch.setattr(config, "DISABLE_API_CACHE", False, raising=False)
+    with flask.Flask(__name__).test_request_context(path):
+        assert apiserver.is_cachable(path, None, []) is cachable
