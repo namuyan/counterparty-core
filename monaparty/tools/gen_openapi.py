@@ -40,6 +40,7 @@ import os
 import re
 import sys
 import types
+import urllib.error
 import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -100,8 +101,15 @@ class Rpc:
             data=body.encode(),
             headers={"Content-Type": "application/json", "Authorization": f"Basic {self.auth}"},
         )
-        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310  # nosec B310
-            result = json.loads(response.read())
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310  # nosec B310
+                result = json.loads(response.read())
+        except urllib.error.HTTPError as e:
+            # Monacoin Core answers RPC errors with HTTP 500 and a JSON body
+            try:
+                result = json.loads(e.read())
+            except ValueError:
+                raise RuntimeError(f"{method}: HTTP {e.code}") from e
         if result.get("error"):
             raise RuntimeError(f"{method}: {result['error']}")
         return result["result"]
@@ -116,6 +124,10 @@ def make_sh_stub(rpc):
                 params.append(json.loads(value))
             except ValueError:
                 params.append(value)
+        if MISSING in params:
+            # a fixture the chain does not have (e.g. no UTXO of $ADDRESS_1 left
+            # after several runs): the routes that use it get no example
+            return MISSING
         result = rpc(method, *params)
         if method == "listunspent" and not result:
             result = [{"txid": MISSING, "vout": 0}]
