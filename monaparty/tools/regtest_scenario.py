@@ -1008,11 +1008,11 @@ class Scenario:
             if (status == 200 and got == expected) or time.time() > deadline:
                 break
             time.sleep(2)
-        self.check(
-            "utxos of A = listunspent",
-            status == 200 and got == expected,
-            f"{len(expected)} UTXOs" if got == expected else f"HTTP {status}: {str(got)[:200]}",
-        )
+        if status == 200 and got != expected:
+            detail = self.utxo_diff(got, expected)
+        else:
+            detail = f"{len(expected)} UTXOs" if got == expected else f"HTTP {status}: {got}"
+        self.check("utxos of A = listunspent", status == 200 and got == expected, detail)
 
         status, body = self.api.get("/v2/bitcoin/addresses/utxos", addresses=f"{A},{B}")
         rows = (body or {}).get("result") or []
@@ -1053,6 +1053,30 @@ class Scenario:
             status == 400 and "nvalid address" in str((body or {}).get("error")),
             f"HTTP {status}: {(body or {}).get('error')}",
         )
+
+    def utxo_diff(self, got, expected):
+        """Which UTXOs only one side has, with what monacoind says of each output."""
+
+        def describe(txid, vout, value):
+            out = self.node.call("gettxout", txid, vout, True)
+            if out is None:
+                state = "spent (gettxout: null)"
+            else:
+                spk = out.get("scriptPubKey", {})
+                state = (
+                    f"unspent, {out.get('confirmations')} conf, {spk.get('type')} "
+                    f"{spk.get('address') or spk.get('addresses')}"
+                )
+            return f"{txid}:{vout} {value} sat [{state}]"
+
+        only_core = sorted(set(got) - set(expected))
+        only_wallet = sorted(set(expected) - set(got))
+        lines = [f"core {len(got)}, listunspent {len(expected)}"]
+        lines += [f"only core: {describe(*u)}" for u in only_core[:5]]
+        lines += [f"only listunspent: {describe(*u)}" for u in only_wallet[:5]]
+        if len(only_core) > 5 or len(only_wallet) > 5:
+            lines.append(f"(+{max(len(only_core) - 5, 0)} / +{max(len(only_wallet) - 5, 0)} more)")
+        return "\n      ".join(lines)
 
     def t8(self):
         A, B, C = (self.vars[n] for n in "ABC")
