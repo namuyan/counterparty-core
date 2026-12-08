@@ -458,7 +458,7 @@ CONFIG_ARGS = [
         ("--electrs-url",),
         {
             "action": "append",
-            "help": "the complete URL of an Electrs API. Can be specified multiple times for failover. Example: `https://mempool.space/api`",
+            "help": "the complete URL of an Electrs (Esplora) API. Can be specified multiple times for failover. Example: `http://127.0.0.1:4100/esplora` (monapablock)",
         },
     ],
     [
@@ -572,6 +572,14 @@ def welcome_message(action, server_configfile):
         cprint(
             "Warning: Using default Electrs URLs; not recommended for production. "
             "Set --electrs-url to your own Electrs server.",
+            "yellow",
+        )
+    elif getattr(config, "ELECTRS_URLS", None):
+        cprint(f"Electrs: {', '.join(config.ELECTRS_URLS)}", "light_grey")
+    else:
+        cprint(
+            "Electrs: not configured (/v2/bitcoin/addresses/... and the UTXO lookup of "
+            "addresses outside the backend wallet are unavailable; see --electrs-url)",
             "yellow",
         )
 

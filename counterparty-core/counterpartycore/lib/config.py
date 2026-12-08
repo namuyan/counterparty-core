@@ -15,9 +15,12 @@ VERSION_MINOR = int(version[1])
 VERSION_REVISION = int(version[2])
 VERSION_PRE_RELEASE = "-".join(VERSION_STRING.split("-")[1:])
 
-# Monaparty: there is no public Electrs-compatible API for Monacoin. Without
-# one, UTXOs of addresses outside the backend wallet are not looked up (pass
-# --electrs-url to use one).
+# Monaparty: there is no public Electrs-compatible API for Monacoin, so there is
+# no default. Pass --electrs-url with the Esplora adapter of monapablock
+# (http://127.0.0.1:<port>/esplora; it serves GET address/<a>/utxo and
+# address/<a>/txs, the only calls made by lib/backend/electrs.py). Without it,
+# UTXOs of addresses outside the backend wallet are not looked up and the
+# /v2/bitcoin/addresses/... routes answer 400.
 DEFAULT_ELECTRS_URLS_MAINNET = None
 DEFAULT_ELECTRS_URLS_TESTNET3 = None
 DEFAULT_ELECTRS_URLS_TESTNET4 = None

@@ -23,6 +23,9 @@ What it does
 6. T8: compose refuses the frozen features; transactions of frozen formats
    (composed with the gate lifted for a moment, never while mining) are
    recorded as unsupported or invalid, as in Monaparty v9.
+7. Optional ``--electrs-url``: the core gets the Esplora adapter of
+   monapablock (``addrindex`` + ``serve`` on regtest), and
+   ``/v2/bitcoin/addresses/...`` is checked against monacoind's wallet.
 
 Every check prints ``OK`` or ``NG``; the exit status is 1 if any check failed.
 The resulting database also feeds ``monaparty/tools/gen_openapi.py``.
@@ -254,24 +257,46 @@ class Core:
 
     def server_args(self):
         args = self.args
-        return [
-            "start",
-            "--data-dir",
-            "/data" if args.core == "docker" else self.data,
-            "--regtest",
-            "--backend-connect",
-            args.backend_connect,
-            "--backend-port",
-            str(args.backend_port),
-            "--backend-user",
-            args.backend_user or args.rpc_user,
-            "--backend-password",
-            args.backend_password or args.rpc_password,
-        ] + shlex.split(args.core_extra)
+        return (
+            [
+                "start",
+                "--data-dir",
+                "/data" if args.core == "docker" else self.data,
+                "--regtest",
+                "--backend-connect",
+                args.backend_connect,
+                "--backend-port",
+                str(args.backend_port),
+                "--backend-user",
+                args.backend_user or args.rpc_user,
+                "--backend-password",
+                args.backend_password or args.rpc_password,
+            ]
+            + (["--electrs-url", args.electrs_url] if args.electrs_url else [])
+            + shlex.split(args.core_extra)
+        )
+
+    def started_with(self, flag, value):
+        """Whether the running container got `flag value` (None: unknown, --core local)."""
+        if self.args.core != "docker":
+            return None
+        result = self._docker("inspect", "-f", "{{json .Args}}", self.args.container, check=False)
+        if result.returncode != 0:
+            return None
+        started = json.loads(result.stdout)
+        return any(a == flag and b == value for a, b in zip(started, started[1:], strict=False))
 
     def start(self):
         if self.running():
-            return
+            if (
+                self.args.electrs_url
+                and self.started_with("--electrs-url", self.args.electrs_url) is False
+            ):
+                # the core continues from its database; only the arguments change
+                log(f"restarting {self.args.container} with --electrs-url {self.args.electrs_url}")
+                self.stop()
+            else:
+                return
         if self.args.core == "docker":
             self._docker("rm", "-f", self.args.container, check=False)
             log(f"starting container {self.args.container} ({self.args.image})")
@@ -956,6 +981,79 @@ class Scenario:
         self.vars["mona_dividend_tx"] = tx_hash
 
     # -- T8 -----------------------------------------------------------------
+    # -- Electrs (the Esplora adapter of monapablock) -----------------------
+    def electrs(self):
+        """/v2/bitcoin/addresses/... through --electrs-url against monacoind's wallet."""
+        A, B = self.vars["A"], self.vars["B"]
+        self.section(f"Electrs: {self.args.electrs_url}")
+        self.mine(1)  # nothing unconfirmed: the adapter does not index the mempool
+
+        def expected_utxos(address):
+            return sorted(
+                (u["txid"], u["vout"], round(u["amount"] * 10**8))
+                for u in self.node.call("listunspent", 1, 9999999, [address])
+            )
+
+        def core_utxos(address):
+            status, body = self.api.get(f"/v2/bitcoin/addresses/{address}/utxos")
+            if status != 200:
+                return status, (body or {}).get("error")
+            return status, sorted((u["txid"], u["vout"], u["value"]) for u in body["result"])
+
+        # the adapter's address index follows monacoind on its own: wait for it
+        expected = expected_utxos(A)
+        deadline = time.time() + self.args.electrs_timeout
+        while True:
+            status, got = core_utxos(A)
+            if (status == 200 and got == expected) or time.time() > deadline:
+                break
+            time.sleep(2)
+        self.check(
+            "utxos of A = listunspent",
+            status == 200 and got == expected,
+            f"{len(expected)} UTXOs" if got == expected else f"HTTP {status}: {str(got)[:200]}",
+        )
+
+        status, body = self.api.get("/v2/bitcoin/addresses/utxos", addresses=f"{A},{B}")
+        rows = (body or {}).get("result") or []
+        self.check(
+            "utxos of A,B (addresses=)",
+            status == 200
+            and sorted((u["txid"], u["vout"], u["value"]) for u in rows if u["address"] == B)
+            == expected_utxos(B)
+            and {u["address"] for u in rows} <= {A, B},
+            f"HTTP {status}, {len(rows)} UTXOs",
+        )
+
+        status, body = self.api.get(f"/v2/bitcoin/addresses/{A}/transactions")
+        txs = (body or {}).get("result") or []
+        newest = {u[0] for u in expected}
+        self.check(
+            "transactions of A",
+            status == 200
+            and txs
+            and all(t["status"]["confirmed"] for t in txs)
+            and (len(txs) >= 25 or newest <= {t["txid"] for t in txs}),
+            f"HTTP {status}, {len(txs)} transactions",
+        )
+
+        # A has signed transactions (P2PKH), so the adapter knows its public key
+        pubkey = self.node.call("getaddressinfo", A).get("pubkey")
+        status, body = self.api.get(f"/v2/bitcoin/addresses/{A}/pubkey")
+        self.check(
+            "pubkey of A = getaddressinfo",
+            status == 200 and (body or {}).get("result") == pubkey,
+            f"HTTP {status}: {(body or {}).get('result', (body or {}).get('error'))}",
+        )
+
+        # the address is checked before it goes into the URL of the adapter
+        status, body = self.api.get("/v2/bitcoin/addresses/notanaddress/utxos")
+        self.check(
+            "invalid address refused",
+            status == 400 and "nvalid address" in str((body or {}).get("error")),
+            f"HTTP {status}: {(body or {}).get('error')}",
+        )
+
     def t8(self):
         A, B, C = (self.vars[n] for n in "ABC")
         T = self.vars["T"]
@@ -1088,6 +1186,8 @@ class Scenario:
                 if "T" not in self.vars:
                     raise ScenarioError("T8 needs the T3 issuance (do not pass --skip-t3)")
                 self.t8()
+            if self.args.electrs_url:
+                self.electrs()
         except (ScenarioError, ComposeRefused) as e:
             self.results.append(("scenario aborted", False, str(e)))
             log(f"\nABORTED: {e}")
@@ -1167,6 +1267,18 @@ def parse_args(argv=None):
     g.add_argument("--backend-password", default=None, help="default: --rpc-password")
     g.add_argument("--api", default="http://127.0.0.1:24000")
     g.add_argument("--start-timeout", type=int, default=600)
+    g.add_argument(
+        "--electrs-url",
+        help="Esplora adapter for the core (monapablock: http://127.0.0.1:24200/esplora "
+        "on regtest); also checks /v2/bitcoin/addresses/... at the end. "
+        "A running core container without it is restarted",
+    )
+    g.add_argument(
+        "--electrs-timeout",
+        type=int,
+        default=180,
+        help="seconds to wait for the adapter to reach the tip",
+    )
     g.add_argument(
         "--protocol-changes",
         help="protocol_changes.json to read the frozen list from "

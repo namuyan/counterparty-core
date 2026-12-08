@@ -23,7 +23,7 @@
 | `checkpoints/{mainnet,testnet}.json` | v9 の台帳の ledger_hash / txlist_hash（mainnet 315 件、testnet 311 件）。合意ハッシュの版は mainnet 2・testnet 7 |
 | `tools/gen_checkpoints.py` | 上から `lib/messages/data/checkpoints.py` の `CHECKPOINTS_MAINNET`・`CHECKPOINTS_TESTNET4` を作る（`--check` あり） |
 | `tools/sync_openapi_text.py` | `openapi.json` の説明文（各ルートの説明とパラメータの説明）を API の docstring に合わせる。例・スキーマ・応答は変えない（全体の再生成は regtest のノードが要る `genapidoc.py`）。`--check` あり。パッケージを入れた環境で動かす |
-| `tools/regtest_scenario.py` | Monacoin Core の regtest で、対応しているメッセージを全部 compose → 署名 → 送信して結果を確かめる（burn、発行〔名前付き・サブアセット・NFT のグループ〕、send、mpma、dividend、order〔資産どうし・MONA と btcpay・期限切れ・cancel〕、broadcast、dispenser〔開設・MONA の支払いでの dispense・閉鎖〕、destroy、sweep、bet の compose、MONA の配当）と、凍結機能の確認（compose の拒否、凍結した形の tx が無効・未対応として記録されること、SIGHASH_NONE）。`regtest_disabled_changes.json`（凍結の項目）を最初のブロックの前に置く。`--reset` でコアのデータと regtest のチェーンを消して作り直す。毎回新しいアドレスと資産名を使うので、同じチェーンで繰り返せる。コアは Docker（既定）か `--core local`。標準ライブラリだけで動く。NG があれば終了コード 1 |
+| `tools/regtest_scenario.py` | Monacoin Core の regtest で、対応しているメッセージを全部 compose → 署名 → 送信して結果を確かめる（burn、発行〔名前付き・サブアセット・NFT のグループ〕、send、mpma、dividend、order〔資産どうし・MONA と btcpay・期限切れ・cancel〕、broadcast、dispenser〔開設・MONA の支払いでの dispense・閉鎖〕、destroy、sweep、bet の compose、MONA の配当）と、凍結機能の確認（compose の拒否、凍結した形の tx が無効・未対応として記録されること、SIGHASH_NONE）。`regtest_disabled_changes.json`（凍結の項目）を最初のブロックの前に置く。`--reset` でコアのデータと regtest のチェーンを消して作り直す。毎回新しいアドレスと資産名を使うので、同じチェーンで繰り返せる。`--electrs-url` を付けるとコアに Esplora アダプタを渡し、最後に `/v2/bitcoin/addresses/...`（UTXO・取引・公開鍵・不正なアドレスの拒否）を monacoind のウォレットと照合する。コアは Docker（既定）か `--core local`。標準ライブラリだけで動く。NG があれば終了コード 1 |
 | `tools/gen_openapi.py` | `openapi.json` を作り直す。upstream の `genapidoc.py` は変えずに、DB 名・JSON-RPC・Monaparty に無い機能の例の省略・MONA/XMP・Monacoin のアドレスの mainnet への変換などを外から差し替える。上のシナリオを流した regtest のコアを動かしたまま使う |
 | `upstream/` | 置き換えた upstream のファイルの原本（v11.5.0） |
 
@@ -35,6 +35,7 @@
 - ZMQ: Monacoin Core v0.20.4 に `pubsequence` が無いので、無ければ mempool を追わずに起動する（`lib/parser/follow.py`）
 - チェックポイント、`mainnet_burns.csv`（Monaparty の 1,782 件）、`rps_events.json`（空）
 - 外部への接続を止めた: telemetry、リモートの版の確認、bootstrap、Electrs の既定 URL
+- Electrs: 既定の URL は無い。`--electrs-url http://127.0.0.1:<port>/esplora` で monapablock の Esplora アダプタを使う（コアが呼ぶのは `address/<a>/utxo` と `address/<a>/txs` だけ。`/v2/bitcoin/addresses/...`、wallet に無いアドレスの compose の UTXO、公開鍵の検索）。アドレスは URL に入れる前に英数字 20〜100 文字か検査する、4xx（`Invalid address` など）は他のバックエンドに回さずそのまま 400 で返す、URL 末尾の `/` は二重にしない、起動時に設定を表示する（`lib/backend/electrs.py`）。テストは `monaparty/tests/test_electrs.py`
 - `assets` の初期行（asset_id 0 / 1）を MONA / XMP に（`lib/ledger/migrations/0001.initial_migration.sql`）。SQL に直書きの `'BTC'`／`'XCP'`（supplies、API のビュー、compact_hash_schema）も同様
 - 資産フラグ（XMPIP-0003〜0006・0020）: 発行の形式を `>QQB?If`／`>QQBB` にして flags を展開（形式 1 の `>QQ?` は v9 と同じく bool）。有効化前の非 listed・非 reassignable・NFT は無効、再発行でフラグは変えられない、NFT と assetgroups、手数料（NFT、`fee_revision_2021_1q` の 100 倍）、存在しない資産の譲渡・発行と譲渡の同時指定は無効（v9 と同じ）。注文（delisted・non-reassignable）、send1・enhanced send・mpma（non-reassignable）、dispenser（`is_vendable`）、sweep（フラグの引き継ぎ）。DB は `0012.monaparty_asset_flags.sql`（issuances の 4 列、assets.asset_group、assetgroups）。`assets` には有効な発行だけを入れる（v9 と同じ）。テストは `monaparty/tests/`
 
@@ -51,9 +52,13 @@
 ## regtest での確認と openapi.json
 
 ```
+# 0) monapablock（Esplora アダプタ）の regtest のデータを消しておく（チェーンを作り直すため）
+rm -rf ~/.monapablock/regtest
 # 1) シナリオ（コアは Docker。初回やビルドを入れ替えたときは --reset）
 python3 monaparty/tools/regtest_scenario.py --reset --rpc-password '<p>' \
-    --core-data /srv/data/monaparty-v11/regtest
+    --core-data /srv/data/monaparty-v11/regtest --electrs-url http://127.0.0.1:24200/esplora
+#    ログに "chain height" が出たら、別の端末で monapablock の addrindex と serve を起動
+#    （MB_NETWORK=regtest、MB_BACKEND_RPC_URL=http://user:<p>@127.0.0.1:19443。monapablock の README）
 # 2) コアを動かしたまま openapi.json を作り直す（イメージの中で）
 docker run --rm --network host -v "$PWD:/repo" -w /repo -v /srv/data/monaparty-v11/regtest:/data \
     --entrypoint python3 monaparty-core:dev monaparty/tools/gen_openapi.py --data-dir /data --rpc-password '<p>'
@@ -61,7 +66,7 @@ sudo chown "$USER" openapi.json   # コンテナの root で書かれるため
 python3 monaparty/tools/sync_openapi_text.py --check
 ```
 
-`openapi.json` の例が無いルートは、Monaparty で有効にしていない機能（fairminter・fairmint・UTXO・pool・bet の個別表示）と Electrs が要るもの（`/v2/bitcoin/addresses/...`）だけ。mempool は追わないので、`/v2/transactions/<tx_hash>/info` の例は採掘済みの tx。
+`openapi.json` の例が無いルートは、Monaparty で有効にしていない機能（fairminter・fairmint・UTXO・pool・bet の個別表示）だけ。`/v2/bitcoin/addresses/...` の例は、シナリオを `--electrs-url` 付きで流し、monapablock を動かしたまま作ったときに入る。mempool は追わないので、`/v2/transactions/<tx_hash>/info` の例は採掘済みの tx。
 
 ## 本番リリースの前に整理するコード
 
@@ -73,5 +78,5 @@ python3 monaparty/tools/sync_openapi_text.py --check
 
 ## まだのもの（主なもの）
 
-- counterblock からの移行（不要な API の廃止、集計の API の扱い、移行マニュアル）。UTXO の取得元（Electrs 相当）
+- counterblock からの移行（不要な API の廃止、集計の API の扱い、移行マニュアル）
 - upstream のテスト一式は Bitcoin のデータを前提にしており、そのままでは通らない（Monaparty 用に作り直す）

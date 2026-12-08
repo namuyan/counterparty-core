@@ -1,5 +1,6 @@
 import binascii
 import logging
+import re
 
 import requests
 from bitcoinutils.keys import PublicKey
@@ -10,18 +11,40 @@ from counterpartycore.lib import config, exceptions
 logger = logging.getLogger(config.LOGGER_NAME)
 
 
+# Monaparty: the address goes into the URL path of the Esplora server (the
+# monapablock adapter by default), so only plain base58 / bech32 characters are
+# let through (no "/", "?", "#" or "..").
+ADDRESS_RE = re.compile(r"^[0-9A-Za-z]{20,100}$")
+
+
+def check_address(address):
+    if not isinstance(address, str) or not ADDRESS_RE.match(address):
+        raise exceptions.AddressError(f"Invalid address: {address}")
+    return address
+
+
 def electr_query(url):
     if not config.ELECTRS_URLS:
-        raise exceptions.ElectrsError("Electrs server not configured")
+        raise exceptions.ElectrsError(
+            "Electrs server not configured (start the server with --electrs-url, "
+            "e.g. the Esplora adapter of monapablock: http://127.0.0.1:4100/esplora)"
+        )
     last_error = None
     for base_url in config.ELECTRS_URLS:
         try:
-            full_url = f"{base_url}/{url}"
+            full_url = f"{base_url.rstrip('/')}/{url}"
             logger.debug("Querying Electrs: %s", full_url)
             response = requests.get(full_url, timeout=10)
+            if 400 <= response.status_code < 500 and response.status_code != 429:
+                # Monaparty: the request itself was refused (e.g. "Invalid
+                # address" from monapablock); another backend would answer the same
+                raise exceptions.ElectrsError(
+                    f"Electrs refused the request (HTTP {response.status_code}): "
+                    f"{response.text.strip()[:200]}"
+                )
             response.raise_for_status()
             return response.json()
-        except requests.exceptions.RequestException as e:
+        except (requests.exceptions.RequestException, ValueError) as e:
             logger.warning("Electrs request failed for %s: %s", base_url, e)
             last_error = e
     raise exceptions.ElectrsError(
@@ -36,7 +59,7 @@ def get_utxos(address, unconfirmed: bool = False, unspent_tx_hash: str = None):
     :param unconfirmed: Include unconfirmed transactions
     :param unspent_tx_hash: Filter by unspent_tx_hash
     """
-    utxo_list = electr_query(f"address/{address}/utxo")
+    utxo_list = electr_query(f"address/{check_address(address)}/utxo")
     result = []
     for utxo in utxo_list:
         if not utxo["status"]["confirmed"] and not unconfirmed:
@@ -53,7 +76,7 @@ def get_history(address: str, unconfirmed: bool = False):
     Returns all transactions involving a given address
     :param address: The address to search for (e.g. $ADDRESS_3)
     """
-    tx_list = electr_query(f"address/{address}/txs")
+    tx_list = electr_query(f"address/{check_address(address)}/txs")
     result = []
     for tx in tx_list:
         if tx["status"]["confirmed"] or unconfirmed:
