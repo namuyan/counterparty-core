@@ -267,6 +267,11 @@ def patch(g, db, rpc, api_root):
                 "$ADDRESS_9": address,
             }
         )
+        # the Electrs routes (/v2/bitcoin/addresses/...utxos) use $ADDRESS_7 and
+        # $ADDRESS_8, which a Monaparty scenario does not have (3 burners)
+        for key, value in (("$ADDRESS_7", address), ("$ADDRESS_8", receiver)):
+            if fixtures.get(key) in (None, MISSING):
+                fixtures[key] = value
         if fixtures.get("$LAST_MEMPOOL_TX_HASH") == MISSING:
             # no mempool on Monaparty: decode a mined transaction instead
             fixtures["$LAST_MEMPOOL_TX_HASH"] = fixtures["$LAST_TX_HASH"]
@@ -308,6 +313,11 @@ def patch(g, db, rpc, api_root):
             content = operation["get"]["responses"]["200"].get("content")
             if content and content["application/json"].get("example") is None:
                 del operation["get"]["responses"]["200"]["content"]
+            # a parameter whose example is a fixture the chain does not have
+            # ($MISSING_FIXTURE, $ADDRESS_6...) gets no example
+            for param in operation["get"].get("parameters", []):
+                if has_placeholder(str(param.get("example", ""))):
+                    del param["example"]
         return paths
 
     g.gen_paths = gen_paths
@@ -361,6 +371,18 @@ def patch(g, db, rpc, api_root):
     g.gen_root_path = gen_root_path
 
 
+HASH_RE = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
+
+
+def convert_hashes(content, g):
+    """Upstream's convert_hashes_to_placeholder, but only whole 64-hex strings:
+    upstream's pattern also matched inside longer hex (public keys, raw
+    transactions, data), leaving e.g. a pubkey as "0000...0dab"."""
+    hashes = sorted(set(HASH_RE.findall(content)))
+    mapping = {h: g.generate_placeholder_hash(i) for i, h in enumerate(hashes, start=1)}
+    return HASH_RE.sub(lambda m: mapping[m.group(0)], content), len(hashes)
+
+
 def to_mainnet(content, g, addresses):
     """Monacoin regtest addresses -> mainnet, then hash placeholders."""
     count = 0
@@ -379,7 +401,7 @@ def to_mainnet(content, g, addresses):
             if mainnet != address:
                 content = content.replace(address, mainnet)
                 count += 1
-    content, hashes = g.convert_hashes_to_placeholder(content)
+    content, hashes = convert_hashes(content, g)
     left = [a for a in addresses if a in content] + re.findall(r"\brmona1\w+", content)
     if left:
         raise AssertionError(f"regtest addresses left in the doc: {left[:5]}")
