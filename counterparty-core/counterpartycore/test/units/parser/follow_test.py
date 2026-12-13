@@ -1346,12 +1346,12 @@ def test_is_late_returns_false_on_rpc_error(
 # ============================================================================
 
 
-def test_need_to_parse_mempool_block_returns_false_when_no_timeout(
+def test_need_to_parse_mempool_block_one_tx_on_mainnet(
     mock_backend_bitcoind, mock_current_state, mock_zmq_context
 ):
-    """When the mempool block is non-empty but under the size limit AND
-    the time-since-last-parse is below the timeout, the helper must
-    return False (the previously uncovered tail of the function)."""
+    """Monaparty: a single mempool transaction is parsed at once on mainnet
+    too (upstream waited for 100 or the 60s timeout, checked only when the
+    next transaction arrived)."""
     mock_cs, mock_instance = mock_current_state
     mock_instance.current_block_index.return_value = 100
     mock_backend_bitcoind.get_zmq_notifications.return_value = [
@@ -1374,9 +1374,11 @@ def test_need_to_parse_mempool_block_returns_false_when_no_timeout(
                 with mock.patch("asyncio.set_event_loop"):
                     db = mock.MagicMock()
                     watcher = follow.BlockchainWatcher(db)
-                    # 1 tx, but mainnet limit is 100; just-now parse time
+                    # 1 tx and a just-now parse time: parsed without waiting
                     watcher.mempool_block = ["tx1"]
                     watcher.last_mempool_parsing_time = time.time()
+                    assert watcher.need_to_parse_mempool_block() is True
+                    watcher.mempool_block = []
                     assert watcher.need_to_parse_mempool_block() is False
     finally:
         config.BACKEND_CONNECT = original_backend_connect

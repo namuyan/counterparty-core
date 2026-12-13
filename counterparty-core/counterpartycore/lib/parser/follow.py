@@ -266,7 +266,12 @@ class BlockchainWatcher:
             self.raw_tx_cache.pop(tx_hash)
 
     def need_to_parse_mempool_block(self):
-        mempool_block_max_size = 100 if config.NETWORK_NAME == "mainnet" else 1
+        # Monaparty: parse each mempool transaction as it arrives on every network
+        # (upstream batches 100 on mainnet). The batch was only checked when the next
+        # transaction came in, and Monacoin's mempool is so quiet that a lone
+        # transaction usually got mined before it was parsed. The timeout below is
+        # never reached with a size of 1; it is kept to stay close to upstream.
+        mempool_block_max_size = 1
         mempool_block_timeout = 60 if config.NETWORK_NAME == "mainnet" else 5
         if len(self.mempool_block) == 0:
             return False

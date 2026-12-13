@@ -33,6 +33,7 @@
 - チェーンパラメータ（`lib/config.py`）: MONA / XMP、版数 0x32 / 0x37（testnet 0x6f / 0x75）、WIF、magic、`BLOCK_FIRST`（1,158,585 / 79,400）、burn の期間、unspendable、`MAX_EXPIRATION`（4 × 20,160 = 80,640）、Monacoin Core の RPC ポート、待ち受けポートの既定値（mainnet 5030〜5032・5130、testnet 15030〜15032・15130。v9 ノードの 4000 番台と重ならない）、dust（54,600 / 78,000）
 - アドレスの符号化: Rust（`counterparty-rs/src/monacoin.rs`）と Python（`lib/utils/monacoin.py`。python-bitcoinlib と bitcoin-utils の値を差し替える）。HRP は mona / tmona / rmona
 - ZMQ: Monacoin Core v0.20.4 に `pubsequence` が無いので、無ければ mempool を追わずに起動する（`lib/parser/follow.py`）
+- mempool の取引は全ネットワークで 1 件ずつ解析する（upstream は mainnet で 100 件か 60 秒ごと。判定が次の取引の到着時だけなので、取引の少ない Monacoin では採掘まで解析されないことが多い。`need_to_parse_mempool_block`）
 - チェックポイント、`mainnet_burns.csv`（Monaparty の 1,782 件）、`rps_events.json`（空）
 - 外部への接続を止めた: telemetry、リモートの版の確認、bootstrap、Electrs の既定 URL
 - Electrs: 既定の URL は無い。`--electrs-url http://127.0.0.1:<port>/esplora` で monapablock の Esplora アダプタを使う（コアが呼ぶのは `address/<a>/utxo` と `address/<a>/txs` だけ。`/v2/bitcoin/addresses/...`、wallet に無いアドレスの compose の UTXO、公開鍵の検索）。アドレスは URL に入れる前に英数字 20〜100 文字か検査する、4xx（`Invalid address` など）は他のバックエンドに回さずそのまま 400 で返す、URL 末尾の `/` は二重にしない、起動時に設定を表示する（`lib/backend/electrs.py`）。`/v2/bitcoin/...` は API のブロックごとのキャッシュに入れない（monacoind・アダプタは core とは別に進むので、アダプタが遅れている間の答えが次のブロックまで残っていた。`api/apiserver.py` の `is_cachable`）。テストは `monaparty/tests/test_electrs.py`
