@@ -295,6 +295,11 @@ API_MAX_LOG_SIZE = (
 )  # max log size of 20 MB before rotation (make configurable later)
 API_MAX_LOG_COUNT = 10
 
+# Monaparty: follow the mempool with ZMQ `rawtx` when the backend has no `pubsequence`
+# (--mempool-from-rawtx). False after start-up if the backend has `pubsequence` (upstream's
+# `sequence` is used then) or the mempool is off.
+MEMPOOL_FROM_RAWTX = False
+
 # Monaparty: telemetry is off (the upstream endpoint collects Counterparty nodes).
 NO_TELEMETRY = True
 TELEMETRY_INTERVAL = 5 * 60

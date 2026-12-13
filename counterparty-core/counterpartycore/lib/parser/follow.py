@@ -50,21 +50,36 @@ def get_zmq_notifications_addresses():
     # Monaparty: Monacoin Core v0.20.4 has no `-zmqpubsequence` (added in
     # Bitcoin Core 0.21). Blocks are followed with `pubrawblock` (and catch-up),
     # so `pubsequence` is only needed to follow the mempool. Without it the
-    # node runs as with --no-mempool. Extra notification types are allowed.
+    # mempool is followed with `rawtx` when --mempool-from-rawtx is given
+    # (BlockchainWatcher.receive_mempool_rawtx), otherwise the node runs as with
+    # --no-mempool. Extra notification types are allowed.
     required = ["pubrawtx", "pubhashtx", "pubrawblock"]
     missing = [name for name in required if name not in notification_addresses]
     if missing:
         raise exceptions.BitcoindZMQError(
             f"Monacoin Core ZeroMQ notifications are incorrectly configured. The following notifications must be enabled: {required} (missing: {missing})"
         )
-    if "pubsequence" not in notification_addresses and not config.NO_MEMPOOL:
+    has_sequence = "pubsequence" in notification_addresses
+    if config.NO_MEMPOOL:
+        config.MEMPOOL_FROM_RAWTX = False
+    elif has_sequence:
+        if config.MEMPOOL_FROM_RAWTX:
+            logger.info(
+                "The backend has the `pubsequence` ZeroMQ notification: following the mempool with it (--mempool-from-rawtx is not used)."
+            )
+        config.MEMPOOL_FROM_RAWTX = False
+    elif config.MEMPOOL_FROM_RAWTX:
+        logger.info(
+            "The backend has no `pubsequence` ZeroMQ notification: following the mempool with `rawtx` (--mempool-from-rawtx)."
+        )
+    else:
         logger.warning(
-            "The backend has no `pubsequence` ZeroMQ notification (Monacoin Core v0.20.4 does not support it). Mempool parsing is disabled (--no-mempool)."
+            "The backend has no `pubsequence` ZeroMQ notification (Monacoin Core v0.20.4 does not support it). Mempool parsing is disabled (--no-mempool); use --mempool-from-rawtx to follow the mempool with `rawtx`."
         )
         config.NO_MEMPOOL = True
 
     same_address = ["pubhashtx"]
-    if not config.NO_MEMPOOL:
+    if not config.NO_MEMPOOL and not config.MEMPOOL_FROM_RAWTX:
         same_address.append("pubsequence")
     for name in same_address:
         if notification_addresses["pubrawtx"] != notification_addresses[name]:
@@ -157,7 +172,7 @@ class BlockchainWatcher:
         self.zmq_sub_socket_sequence.setsockopt(zmq.RCVTIMEO, ZMQ_TIMEOUT)
         self.zmq_sub_socket_sequence.setsockopt_string(zmq.SUBSCRIBE, "rawtx")
         self.zmq_sub_socket_sequence.setsockopt_string(zmq.SUBSCRIBE, "hashtx")
-        if not config.NO_MEMPOOL:
+        if not config.NO_MEMPOOL and not config.MEMPOOL_FROM_RAWTX:
             self.zmq_sub_socket_sequence.setsockopt_string(zmq.SUBSCRIBE, "sequence")
         self.zmq_sub_socket_sequence.connect(self.zmq_sequence_address)
         self.zmq_sub_socket_rawblock = self.zmq_context.socket(zmq.SUB)
@@ -257,6 +272,9 @@ class BlockchainWatcher:
             tx_hash = decoded_tx["tx_hash"]
         if sequence in self.hash_by_sequence:
             self.hash_by_sequence.pop(sequence)
+        if config.MEMPOOL_FROM_RAWTX:
+            self.receive_mempool_rawtx(tx_hash, body.hex())
+            return
         # first time seeing this transaction means from mempool
         if tx_hash not in self.raw_tx_cache:
             self.raw_tx_cache[tx_hash] = body.hex()
@@ -264,6 +282,45 @@ class BlockchainWatcher:
         # we can remove it from the cache
         else:
             self.raw_tx_cache.pop(tx_hash)
+
+    def receive_mempool_rawtx(self, tx_hash, raw_tx):
+        """Monaparty (--mempool-from-rawtx): follow the mempool without `sequence`.
+
+        Monacoin Core v0.20.4 publishes `rawtx` when a transaction enters the
+        mempool and again for every transaction of a connected block. The first
+        `rawtx` of a transaction still in the mempool (asked with one
+        `getmempoolentry`) is parsed as a mempool transaction; the second one (from
+        its block) only clears the cache. A block's transaction never seen in the
+        mempool is not in the mempool any more and is left to the block. There is
+        no `R` (removed) notification: clean_mempool() drops evicted or replaced
+        transactions at the next block, and RawMempoolParser reads the mempool once
+        at start-up.
+        """
+        if tx_hash in self.raw_tx_cache:
+            self.raw_tx_cache.pop(tx_hash)
+            return
+        try:
+            backend.bitcoind.rpc("getmempoolentry", [tx_hash], no_retry=True)
+        except exceptions.BitcoindRPCError:
+            # not (or no longer) in the mempool: a block's transaction
+            return
+        self.raw_tx_cache[tx_hash] = raw_tx
+        if tx_hash in self.mempool_block_hashes:
+            return
+        self.mempool_block_hashes.append(tx_hash)
+        self.mempool_block.append(raw_tx)
+        self.parse_mempool_block_if_needed()
+
+    def parse_mempool_block_if_needed(self):
+        if self.need_to_parse_mempool_block():
+            # parse mempool block
+            not_supported = mempool.parse_mempool_transactions(self.db, self.mempool_block)
+            NotSupportedTransactionsCache().add(not_supported)
+            self.last_mempool_parsing_time = time.time()
+            # reset mempool block
+            self.mempool_block = []
+            self.mempool_block_hashes = []
+            logger.trace("Waiting for new transactions in the mempool or a new block...")
 
     def need_to_parse_mempool_block(self):
         # Monaparty: parse each mempool transaction as it arrives on every network
@@ -302,15 +359,7 @@ class BlockchainWatcher:
                 # logger.trace("Mempool block size: %s", len(self.mempool_block))
                 self.mempool_block.append(raw_tx)
                 # parse mempool block if needed
-                if self.need_to_parse_mempool_block():
-                    # parse mempool block
-                    not_supported = mempool.parse_mempool_transactions(self.db, self.mempool_block)
-                    NotSupportedTransactionsCache().add(not_supported)
-                    self.last_mempool_parsing_time = time.time()
-                    # reset mempool block
-                    self.mempool_block = []
-                    self.mempool_block_hashes = []
-                    logger.trace("Waiting for new transactions in the mempool or a new block...")
+                self.parse_mempool_block_if_needed()
         # transaction removed from mempool for non-block inclusion reasons
         elif label == "R":
             logger.debug("Removing transaction from mempool: %s", item_hash)
@@ -446,8 +495,8 @@ class BlockchainWatcher:
                         late_since = None
 
                 # Yield control to the event loop to allow other tasks to run.
-                # Monaparty: with the mempool off (always, on Monacoin Core
-                # v0.20.4 without `pubsequence`) nothing above blocks -- the
+                # Monaparty: with the mempool off (on Monacoin Core v0.20.4
+                # without `pubsequence` unless --mempool-from-rawtx) nothing above blocks -- the
                 # blocking `sequence` receive is skipped and `rawblock` uses
                 # NOBLOCK -- so the loop spun at 100% CPU between block checks.
                 # Wait a little instead; rawblock messages queue in ZMQ meanwhile.

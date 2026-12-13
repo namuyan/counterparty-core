@@ -353,6 +353,14 @@ CONFIG_ARGS = [
         {"action": "store_true", "default": False, "help": "Disable mempool parsing"},
     ],
     [
+        ("--mempool-from-rawtx",),
+        {
+            "action": "store_true",
+            "default": False,
+            "help": "Follow the mempool with the ZeroMQ `rawtx` notification when the backend has no `pubsequence` (Monacoin Core v0.20.4); without this the mempool is not parsed on such a backend",
+        },
+    ],
+    [
         ("--no-telemetry",),
         {
             "action": "store_true",

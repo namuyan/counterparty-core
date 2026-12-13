@@ -130,6 +130,7 @@ def initialise_config(
     utxo_locks_max_age=config.DEFAULT_UTXO_LOCKS_MAX_AGE,
     estimate_fee_per_kb=None,
     no_mempool=False,
+    mempool_from_rawtx=False,
     no_telemetry=False,
     enable_zmq_publisher=False,
     zmq_publisher_port=None,
@@ -580,6 +581,7 @@ def initialise_config(
         config.ESTIMATE_FEE_PER_KB = estimate_fee_per_kb
 
     config.NO_MEMPOOL = no_mempool
+    config.MEMPOOL_FROM_RAWTX = mempool_from_rawtx and not no_mempool
 
     # Monaparty: telemetry stays off while no endpoint is configured.
     config.NO_TELEMETRY = no_telemetry or not config.INFLUX_DB_URL
@@ -667,6 +669,7 @@ def initialise_log_and_config(args, api=False, log_stream=None):
         "utxo_locks_max_addresses": args.utxo_locks_max_addresses,
         "utxo_locks_max_age": args.utxo_locks_max_age,
         "no_mempool": args.no_mempool,
+        "mempool_from_rawtx": getattr(args, "mempool_from_rawtx", False),
         "no_telemetry": args.no_telemetry,
         "enable_zmq_publisher": args.enable_zmq_publisher,
         "zmq_publisher_port": args.zmq_publisher_port,

@@ -32,7 +32,7 @@
 - 有効化高（上記）と、値の項目（`dispenser_close_delay`・`sweep_antispam_fee` などは最も古い値＝0）
 - チェーンパラメータ（`lib/config.py`）: MONA / XMP、版数 0x32 / 0x37（testnet 0x6f / 0x75）、WIF、magic、`BLOCK_FIRST`（1,158,585 / 79,400）、burn の期間、unspendable、`MAX_EXPIRATION`（4 × 20,160 = 80,640）、Monacoin Core の RPC ポート、待ち受けポートの既定値（mainnet 5030〜5032・5130、testnet 15030〜15032・15130。v9 ノードの 4000 番台と重ならない）、dust（54,600 / 78,000）
 - アドレスの符号化: Rust（`counterparty-rs/src/monacoin.rs`）と Python（`lib/utils/monacoin.py`。python-bitcoinlib と bitcoin-utils の値を差し替える）。HRP は mona / tmona / rmona
-- ZMQ: Monacoin Core v0.20.4 に `pubsequence` が無いので、無ければ mempool を追わずに起動する（`lib/parser/follow.py`）
+- ZMQ: Monacoin Core v0.20.4 に `pubsequence` が無いので、無ければ mempool を追わずに起動する（`lib/parser/follow.py`）。`--mempool-from-rawtx` を付けると、代わりに `rawtx` で mempool を追う: 初めて届いた `rawtx` のうち `getmempoolentry` で mempool にあるものを解析し、同じ取引の 2 回目（ブロックから）は捨てる。取り除かれた通知（`R`）は無いので、追い出された・置き換えられた取引は次のブロックの `clean_mempool` で消える。起動時は `getrawmempool` を 1 回読む。`pubsequence` があればこのオプションは使わず upstream と同じ。`--no-mempool` が優先
 - mempool の取引は全ネットワークで 1 件ずつ解析する（upstream は mainnet で 100 件か 60 秒ごと。判定が次の取引の到着時だけなので、取引の少ない Monacoin では採掘まで解析されないことが多い。`need_to_parse_mempool_block`）
 - チェックポイント、`mainnet_burns.csv`（Monaparty の 1,782 件）、`rps_events.json`（空）
 - 外部への接続を止めた: telemetry、リモートの版の確認、bootstrap、Electrs の既定 URL
