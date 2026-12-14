@@ -7,7 +7,7 @@ Outputs (both are generated, do not edit by hand):
     counterparty-rs/src/indexer/config.rs (between the GENERATED markers)
 
 Inputs:
-  - monaparty/upstream/protocol_changes.v11.5.0.json  (upstream copy, untouched)
+  - monaparty/upstream/protocol_changes.v11.6.0.json  (upstream copy, untouched)
   - monaparty/protocol_table.json                      (Monaparty source of truth)
 
 Network mapping: Monaparty mainnet -> `block_index` / `mainnet`,
@@ -28,7 +28,7 @@ import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-UPSTREAM = os.path.join(ROOT, "monaparty", "upstream", "protocol_changes.v11.5.0.json")
+UPSTREAM = os.path.join(ROOT, "monaparty", "upstream", "protocol_changes.v11.6.0.json")
 TABLE = os.path.join(ROOT, "monaparty", "protocol_table.json")
 OUT_JSON = os.path.join(ROOT, "counterparty-core", "counterpartycore", "protocol_changes.json")
 OUT_RS = os.path.join(ROOT, "counterparty-rs", "src", "indexer", "config.rs")

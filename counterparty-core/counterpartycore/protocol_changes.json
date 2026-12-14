@@ -1331,6 +1331,15 @@
         "testnet4_block_index": 99999999,
         "signet_block_index": 99999999
     },
+    "fix_pool_fee_destruction": {
+        "minimum_version_major": 11,
+        "minimum_version_minor": 6,
+        "minimum_version_revision": 0,
+        "block_index": 99999999,
+        "testnet3_block_index": 99999999,
+        "testnet4_block_index": 99999999,
+        "signet_block_index": 99999999
+    },
     "delisted_assets": {
         "minimum_version_major": 0,
         "minimum_version_minor": 0,
