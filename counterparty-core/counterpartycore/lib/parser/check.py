@@ -179,7 +179,13 @@ def software_version(*, enforce=True):
     if config.FORCE and enforce:
         return True
     if not config.PROTOCOL_CHANGES_URL:
-        # Monaparty: no remote version check.
+        # Monaparty: no remote version check. Publish "no requirements" so that
+        # the protocol status is "compatible": an unverified ("unknown") status
+        # halts the parser (protocolstatus.require_supported) and makes the API
+        # answer 503 protocol_status_unknown. ProtocolVersionMonitor calls this
+        # every CHECK_INTERVAL, which keeps the status from going stale.
+        state = protocolstatus.current() or protocolstatus.ProtocolStatus()
+        state.publish([], CurrentState().current_block_index() or 0)
         return True
     logger.debug("Checking Counterparty version...")
     state = protocolstatus.current() or protocolstatus.ProtocolStatus()
