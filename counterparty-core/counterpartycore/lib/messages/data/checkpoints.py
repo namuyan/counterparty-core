@@ -1268,10 +1268,6 @@ CHECKPOINTS_MAINNET = {
         "ledger_hash": "bc4d6b41ca3a1ece7f775753400e2b9cdaffb76a23db01c9f657f8924da7e82b",
         "txlist_hash": "d7ef9b180676acab2965b0ec0e351f7cb07b970f5081b142a81f216e07bea7cc",
     },
-    977181: {
-        "ledger_hash": "fac3ba5e6b8d507763f9df0b2227a43ccafa362cfd284077329685bdedd2aa8e",
-        "txlist_hash": "4ec33745f93123763609f278f09ebb31d4f55811bac12adaebeca58309e3d7bd",
-    },
 }
 
 CONSENSUS_HASH_VERSION_TESTNET3 = 7
@@ -2693,10 +2689,6 @@ CHECKPOINTS_TESTNET4 = {
     2993214: {
         "ledger_hash": "66631eaf9ac24655841a23020af003acf575c28bf1592675863a6ab637b7c116",
         "txlist_hash": "bcf54cabfe82aee2f33d42b13039ddc64ffa64551df64970186290d719942af5",
-    },
-    162933: {
-        "ledger_hash": "4c719d11b4f179e7b5d804ec8015d046ad579f0620ae9e3e09217fbe76a07b40",
-        "txlist_hash": "3a80a71639e4cec27a8a819dae5d7d93fa709b0c9cd700f299df642b89790dbe",
     },
 }
 

@@ -1,6 +1,6 @@
 # Monaparty 版 counterparty-core（ブランチ `monaparty-v11`）
 
-`CounterpartyXCP/counterparty-core` v11.5.0（`8aab989`）を元に、Monaparty（Monacoin 上の Counterparty）として動かすための変更を載せるブランチ。
+`CounterpartyXCP/counterparty-core` v11.6.0（`1cad18a`）を元に、Monaparty（Monacoin 上の Counterparty）として動かすための変更を載せるブランチ。
 
 第 1 段階の目標は **現行 Monaparty（counterparty-lib v9 `monaparty-develop` `1da3a9d`）と全ブロックで同じ台帳になること**（ledger_hash / txlist_hash の一致）。upstream 由来の新機能は削除せず、有効化高を 99,999,999 にして凍結する。
 
@@ -25,7 +25,7 @@
 | `tools/sync_openapi_text.py` | `openapi.json` の説明文（各ルートの説明とパラメータの説明）を API の docstring に合わせる。例・スキーマ・応答は変えない（全体の再生成は regtest のノードが要る `genapidoc.py`）。`--check` あり。パッケージを入れた環境で動かす |
 | `tools/regtest_scenario.py` | Monacoin Core の regtest で、対応しているメッセージを全部 compose → 署名 → 送信して結果を確かめる（burn、発行〔名前付き・サブアセット・NFT のグループ〕、send、mpma、dividend、order〔資産どうし・MONA と btcpay・期限切れ・cancel〕、broadcast、dispenser〔開設・MONA の支払いでの dispense・閉鎖〕、destroy、sweep、bet の compose、MONA の配当）と、凍結機能の確認（compose の拒否、凍結した形の tx が無効・未対応として記録されること、SIGHASH_NONE）。`regtest_disabled_changes.json`（凍結の項目）を最初のブロックの前に置く。`--reset` でコアのデータと regtest のチェーンを消して作り直す。毎回新しいアドレスと資産名を使うので、同じチェーンで繰り返せる。`--electrs-url` を付けるとコアに Esplora アダプタを渡し、最後に `/v2/bitcoin/addresses/...`（UTXO・取引・公開鍵・不正なアドレスの拒否）を monacoind のウォレットと照合する。コアは Docker（既定）か `--core local`。標準ライブラリだけで動く。NG があれば終了コード 1 |
 | `tools/gen_openapi.py` | `openapi.json` を作り直す。upstream の `genapidoc.py` は変えずに、DB 名・JSON-RPC・Monaparty に無い機能の例の省略・MONA/XMP・Monacoin のアドレスの mainnet への変換などを外から差し替える。上のシナリオを流した regtest のコアを動かしたまま使う |
-| `upstream/` | 置き換えた upstream のファイルの原本（v11.5.0） |
+| `upstream/` | 置き換えた upstream のファイルの原本（v11.6.0） |
 
 ## 変えたもの
 

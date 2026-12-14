@@ -7,7 +7,7 @@ monaparty/checkpoints/{mainnet,testnet}.json (ledger_hash / txlist_hash of the
 v9 ledger, made by namuyan/monapa-analysis-chain 16_make_checkpoints.py).
 messages_hash is not used: it depends on the Python version of the v9 node.
 Other networks are left as upstream. The upstream file is kept in
-monaparty/upstream/checkpoints.v11.5.0.py.
+monaparty/upstream/checkpoints.v11.6.0.py.
 
 Usage: gen_checkpoints.py [--check]
 """
