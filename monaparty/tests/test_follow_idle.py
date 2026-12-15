@@ -21,7 +21,7 @@ def run_handle(monkeypatch, no_mempool, seconds=0.5):
     watcher = object.__new__(follow.BlockchainWatcher)
     watcher.stop_event = threading.Event()
     watcher.last_block_check_time = time.time()  # no block check during the test
-    watcher.check_software_version_if_needed = lambda: None
+    watcher.last_protocol_check_time = time.time()  # no protocol check during the test
     watcher.is_late = lambda: False
 
     async def no_message(socket, topic_name):
